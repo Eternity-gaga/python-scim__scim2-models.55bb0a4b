@@ -745,13 +745,22 @@ class BaseModel(PydanticBaseModel):
         return value
 
     @model_serializer(mode="wrap")
-    def model_serializer_exclude_none(
-        self, handler, info: SerializationInfo
-    ) -> dict[str, Any]:
+    def model_serializer_exclude_none(self, handler, info: SerializationInfo
+        ) ->dict[str, Any]:
         """Remove `None` values inserted by the :meth:`~scim2_models.base.BaseModel.scim_serializer`."""
-        self.mark_with_schema()
+        def remove_none(obj):
+            if isinstance(obj, dict):
+                return {
+                    k: remove_none(v)
+                    for k, v in obj.items()
+                    if v is not None
+                }
+            elif isinstance(obj, list):
+                return [remove_none(v) for v in obj if v is not None]
+            return obj
+
         result = handler(self)
-        return {key: value for key, value in result.items() if value is not None}
+        return remove_none(result)
 
     @classmethod
     def model_validate(
