@@ -206,6 +206,12 @@ class Attribute(ComplexAttribute):
     """When an attribute is of type "complex", "subAttributes" defines a set of
     sub-attributes."""
 
+    def __getitem__(self, name):
+        """Find an attribute by its name."""
+        if attribute := self.get_attribute(name):
+            return attribute
+        raise KeyError(f"This attribute has no '{name}' sub-attribute")
+
     def to_python(self) -> Optional[tuple[Any, Field]]:
         """Build tuple suited to be passed to pydantic 'create_model'."""
         if not self.name:
@@ -244,12 +250,6 @@ class Attribute(ComplexAttribute):
             if sub_attribute.name == attribute_name:
                 return sub_attribute
         return None
-
-    def __getitem__(self, name):
-        """Find an attribute by its name."""
-        if attribute := self.get_attribute(name):
-            return attribute
-        raise KeyError(f"This attribute has no '{name}' sub-attribute")
 
 
 class Schema(Resource):
