@@ -72,11 +72,9 @@ def extract_schema_and_attribute_base(attribute_urn: str) -> tuple[str, str]:
     return schema, attribute_base
 
 
-def validate_attribute_urn(
-    attribute_name: str,
-    default_resource: Optional[type["BaseModel"]] = None,
-    resource_types: Optional[list[type["BaseModel"]]] = None,
-) -> str:
+def validate_attribute_urn(attribute_name: str, default_resource: Optional[
+    type['BaseModel']]=None, resource_types: Optional[list[type['BaseModel'
+    ]]]=None) ->str:
     """Validate that an attribute urn is valid or not.
 
     :param attribute_name: The attribute urn to check.
@@ -84,35 +82,25 @@ def validate_attribute_urn(
     :resource_types: The available resources in which to look for the attribute.
     :return: The normalized attribute URN.
     """
-    from scim2_models.rfc7643.resource import Resource
-
-    if not resource_types:
-        resource_types = []
-
-    if default_resource and default_resource not in resource_types:
-        resource_types.append(default_resource)
-
-    default_schema = (
-        default_resource.model_fields["schemas"].default[0]
-        if default_resource
-        else None
-    )
-
-    schema: Optional[Any]
-    schema, attribute_base = extract_schema_and_attribute_base(attribute_name)
-    if not schema:
-        schema = default_schema
-
-    if not schema:
-        raise ValueError("No default schema and relative URN")
-
-    resource = Resource.get_by_schema(resource_types, schema)
-    if not resource:
-        raise ValueError(f"No resource matching schema '{schema}'")
-
-    validate_model_attribute(resource, attribute_base)
-
-    return f"{schema}:{attribute_base}"
+    if ":" in attribute_name:
+        # Absolute URN - validate schema exists in resource_types
+        schema, attribute_base = extract_schema_and_attribute_base(attribute_name)
+        if resource_types:
+            for resource_type in resource_types:
+                if schema in getattr(resource_type, "model_fields", {}).get("schemas", {}).default:
+                    validate_model_attribute(resource_type, attribute_base)
+                    return normalize_attribute_name(attribute_name)
+        raise ValueError(f"Schema '{schema}' not found in available resource types")
+    else:
+        # Relative URN - validate against default_resource
+        if not default_resource:
+            raise ValueError(
+                "Relative attribute URN provided but no default_resource specified"
+            )
+        validate_model_attribute(default_resource, attribute_name)
+        return normalize_attribute_name(
+            f"{default_resource.model_fields['schemas'].default[0]}:{attribute_name}"
+        )
 
 
 def contains_attribute_or_subattributes(attribute_urns: list[str], attribute_urn: str):
