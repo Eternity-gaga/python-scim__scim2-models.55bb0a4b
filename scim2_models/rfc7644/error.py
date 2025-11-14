@@ -31,7 +31,7 @@ class Error(Message):
         return Error(
             status=400,
             scim_type="invalidFilter",
-            detail="""The specified filter syntax was invalid (does not comply with Figure 1 of RFC7644), or the specified attribute and filter comparison combination is not supported.""",
+            detail="The specified filter syntax was invalid (does not comply with Figure 1 of RFC7644), or the specified attribute and filter comparison combination is not supported.",
         )
 
     @classmethod
