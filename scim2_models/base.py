@@ -513,12 +513,12 @@ class BaseModel(PydanticBaseModel):
         transformed in lowercase so any case is handled the same way.
         """
 
-        def normalize_value(value: Any) -> Any:
+        def normalize_value(value: Any) ->Any:
+            """Normalize attribute names in a SCIM payload to be case-insensitive by converting them to lowercase."""
             if isinstance(value, dict):
-                return {
-                    normalize_attribute_name(k): normalize_value(v)
-                    for k, v in value.items()
-                }
+                return {k.lower(): normalize_value(v) for k, v in value.items()}
+            elif isinstance(value, list):
+                return [normalize_value(item) for item in value]
             return value
 
         normalized_value = normalize_value(value)
