@@ -105,7 +105,6 @@ class ListResponse(Message, Generic[AnyResource], metaclass=ListResponseMetaclas
         cls, value: Any, handler: ValidatorFunctionWrapHandler, info: ValidationInfo
     ) -> Self:
         """:rfc:`RFC7644 §3.4.2 <7644#section-3.4.2.4>` indicates that 'resources' must be set if 'totalResults' is non-zero."""
-        obj = handler(value)
 
         if (
             not info.context
