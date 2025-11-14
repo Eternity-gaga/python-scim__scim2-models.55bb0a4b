@@ -430,24 +430,33 @@ class BaseModel(PydanticBaseModel):
         return field_annotation
 
     @classmethod
-    def get_field_root_type(cls, attribute_name: str) -> Optional[type]:
+    def get_field_root_type(cls, attribute_name: str) ->Optional[type]:
         """Extract the root type from a model field.
 
         For example, return 'GroupMember' for
         'Optional[List[GroupMember]]'
         """
-        attribute_type = cls.model_fields[attribute_name].annotation
-
-        # extract 'x' from 'Optional[x]'
-        if get_origin(attribute_type) in UNION_TYPES:
-            attribute_type = get_args(attribute_type)[0]
-
-        # extract 'x' from 'List[x]'
-        origin = get_origin(attribute_type)
-        if origin and isclass(origin) and issubclass(origin, list):
-            attribute_type = get_args(attribute_type)[0]
-
-        return attribute_type
+        field = cls.model_fields[attribute_name]
+        annotation = field.annotation
+    
+        # Handle Optional/Union types
+        if get_origin(annotation) in UNION_TYPES:
+            args = get_args(annotation)
+            # Get the first non-None type
+            annotation = next(arg for arg in args if arg is not type(None))
+    
+        # Handle container types like List
+        origin = get_origin(annotation)
+        if origin is not None:
+            args = get_args(annotation)
+            if args:
+                annotation = args[0]
+    
+        # If we have a concrete type, return it
+        if isinstance(annotation, type):
+            return annotation
+    
+        return None
 
     @classmethod
     def get_field_multiplicity(cls, attribute_name: str) -> bool:
