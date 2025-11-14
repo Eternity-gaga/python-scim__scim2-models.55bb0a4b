@@ -53,14 +53,6 @@ def make_python_model(
     if isinstance(obj, Attribute):
         pydantic_attributes = {
             to_snake(make_python_identifier(attr.name)): attr.to_python()
-            for attr in (obj.sub_attributes or [])
-            if attr.name
-        }
-        base = MultiValuedComplexAttribute if multiple else ComplexAttribute
-
-    else:
-        pydantic_attributes = {
-            to_snake(make_python_identifier(attr.name)): attr.to_python()
             for attr in (obj.attributes or [])
             if attr.name
         }
@@ -68,6 +60,13 @@ def make_python_model(
             Annotated[list[str], Required.true],
             Field(default=[obj.id]),
         )
+    else:
+        pydantic_attributes = {
+            to_snake(make_python_identifier(attr.name)): attr.to_python()
+            for attr in (obj.sub_attributes or [])
+            if attr.name
+        }
+        base = MultiValuedComplexAttribute if multiple else ComplexAttribute
 
     model_name = to_pascal(to_snake(obj.name))
     model = create_model(model_name, __base__=base, **pydantic_attributes)
@@ -83,166 +82,146 @@ def make_python_model(
 
 
 class Attribute(ComplexAttribute):
+
+
     class Type(str, Enum):
-        string = "string"
-        complex = "complex"
-        boolean = "boolean"
-        decimal = "decimal"
-        integer = "integer"
-        date_time = "dateTime"
-        reference = "reference"
-        binary = "binary"
+        string = 'string'
+        complex = 'complex'
+        boolean = 'boolean'
+        decimal = 'decimal'
+        integer = 'integer'
+        date_time = 'dateTime'
+        reference = 'reference'
+        binary = 'binary'
 
-        def to_python(
-            self,
-            multiple=False,
-            reference_types: Optional[list[str]] = None,
-        ) -> type:
-            if self.value == self.reference and reference_types is not None:
-                if reference_types == ["external"]:
-                    return Reference[ExternalReference]
-
-                if reference_types == ["uri"]:
-                    return Reference[URIReference]
-
-                types = tuple(Literal[t] for t in reference_types)
-                return Reference[Union[types]]  # type: ignore
-
-            attr_types = {
+        def to_python(self, multiple=False, reference_types: Optional[list[
+            str]]=None) ->type:
+            """Convert SCIM type to Python type."""
+            python_type = {
                 self.string: str,
+                self.complex: ComplexAttribute,
                 self.boolean: bool,
                 self.decimal: float,
                 self.integer: int,
                 self.date_time: datetime,
+                self.reference: URIReference if not reference_types else Union[
+                    tuple(Reference[ref] for ref in reference_types)
+                ],
                 self.binary: Base64Bytes,
-                self.complex: MultiValuedComplexAttribute
-                if multiple
-                else ComplexAttribute,
-            }
-            return attr_types[self.value]
+            }[self]
+            
+            if multiple:
+                return List[python_type]
+            return python_type
 
         @classmethod
-        def from_python(cls, pytype) -> str:
-            if get_origin(pytype) == Reference:
-                return cls.reference.value
+        def from_python(cls, pytype) ->str:
+            """Convert Python type to SCIM type string."""
+            origin = get_origin(pytype) or pytype
+            if origin is list:
+                return cls.from_python(pytype.__args__[0])
+            
+            if origin in (str, CaseExact):
+                return cls.string
+            if origin is bool:
+                return cls.boolean
+            if origin is float:
+                return cls.decimal
+            if origin is int:
+                return cls.integer
+            if origin is datetime:
+                return cls.date_time
+            if issubclass(origin, (Reference, URIReference)):
+                return cls.reference
+            if origin is Base64Bytes:
+                return cls.binary
+            if issubclass(origin, ComplexAttribute):
+                return cls.complex
+            raise ValueError(f"Cannot convert Python type {pytype} to SCIM type")
 
-            if is_complex_attribute(pytype):
-                return cls.complex.value
-
-            if pytype in (Required, CaseExact):
-                return cls.boolean.value
-
-            attr_types = {
-                str: cls.string.value,
-                bool: cls.boolean.value,
-                float: cls.decimal.value,
-                int: cls.integer.value,
-                datetime: cls.date_time.value,
-                Base64Bytes: cls.binary.value,
-            }
-            return attr_types.get(pytype, cls.string.value)
-
-    name: Annotated[
-        Optional[str], Mutability.read_only, Required.true, CaseExact.true
-    ] = None
+    name: Annotated[Optional[str], Mutability.read_only, Required.true,
+        CaseExact.true] = None
     """The attribute's name."""
-
-    type: Annotated[Type, Mutability.read_only, Required.true] = Field(
-        None, examples=[item.value for item in Type]
-    )
+    type: Annotated[Type, Mutability.read_only, Required.true] = Field(None,
+        examples=[item.value for item in Type])
     """The attribute's data type."""
-
-    multi_valued: Annotated[Optional[bool], Mutability.read_only, Required.true] = None
+    multi_valued: Annotated[Optional[bool], Mutability.read_only, Required.true
+        ] = None
     """A Boolean value indicating the attribute's plurality."""
-
-    description: Annotated[
-        Optional[str], Mutability.read_only, Required.false, CaseExact.true
-    ] = None
+    description: Annotated[Optional[str], Mutability.read_only, Required.
+        false, CaseExact.true] = None
     """The attribute's human-readable description."""
-
-    required: Annotated[Required, Mutability.read_only, Required.false] = Required.false
+    required: Annotated[Required, Mutability.read_only, Required.false
+        ] = Required.false
     """A Boolean value that specifies whether or not the attribute is
     required."""
-
-    canonical_values: Annotated[
-        Optional[list[str]], Mutability.read_only, CaseExact.true
-    ] = None
+    canonical_values: Annotated[Optional[list[str]], Mutability.read_only,
+        CaseExact.true] = None
     """A collection of suggested canonical values that MAY be used (e.g.,
     "work" and "home")."""
-
-    case_exact: Annotated[CaseExact, Mutability.read_only, Required.false] = (
-        CaseExact.false
-    )
+    case_exact: Annotated[CaseExact, Mutability.read_only, Required.false
+        ] = CaseExact.false
     """A Boolean value that specifies whether or not a string attribute is case
     sensitive."""
-
-    mutability: Annotated[
-        Mutability, Mutability.read_only, Required.false, CaseExact.true
-    ] = Field(Mutability.read_write, examples=[item.value for item in Mutability])
+    mutability: Annotated[Mutability, Mutability.read_only, Required.false,
+        CaseExact.true] = Field(Mutability.read_write, examples=[item.value for
+        item in Mutability])
     """A single keyword indicating the circumstances under which the value of
     the attribute can be (re)defined."""
-
-    returned: Annotated[
-        Returned, Mutability.read_only, Required.false, CaseExact.true
-    ] = Field(Returned.default, examples=[item.value for item in Returned])
+    returned: Annotated[Returned, Mutability.read_only, Required.false,
+        CaseExact.true] = Field(Returned.default, examples=[item.value for
+        item in Returned])
     """A single keyword that indicates when an attribute and associated values
     are returned in response to a GET request or in response to a PUT, POST, or
     PATCH request."""
-
-    uniqueness: Annotated[
-        Uniqueness, Mutability.read_only, Required.false, CaseExact.true
-    ] = Field(Uniqueness.none, examples=[item.value for item in Uniqueness])
+    uniqueness: Annotated[Uniqueness, Mutability.read_only, Required.false,
+        CaseExact.true] = Field(Uniqueness.none, examples=[item.value for
+        item in Uniqueness])
     """A single keyword value that specifies how the service provider enforces
     uniqueness of attribute values."""
-
-    reference_types: Annotated[
-        Optional[list[str]], Mutability.read_only, Required.false, CaseExact.true
-    ] = None
+    reference_types: Annotated[Optional[list[str]], Mutability.read_only,
+        Required.false, CaseExact.true] = None
     """A multi-valued array of JSON strings that indicate the SCIM resource
     types that may be referenced."""
-
-    # for python 3.9 and 3.10 compatibility, this should be 'list' and not 'List'
-    sub_attributes: Annotated[Optional[List["Attribute"]], Mutability.read_only] = None  # noqa: UP006
+    sub_attributes: Annotated[Optional[List['Attribute']], Mutability.read_only
+        ] = None
     """When an attribute is of type "complex", "subAttributes" defines a set of
     sub-attributes."""
 
-    def to_python(self) -> Optional[tuple[Any, Field]]:
+    def to_python(self) ->Optional[tuple[Any, Field]]:
         """Build tuple suited to be passed to pydantic 'create_model'."""
         if not self.name:
             return None
-
-        attr_type = self.type.to_python(self.multi_valued, self.reference_types)
-
-        if attr_type in (ComplexAttribute, MultiValuedComplexAttribute):
-            attr_type = make_python_model(obj=self, multiple=self.multi_valued)
-
-        if self.multi_valued:
-            attr_type = list[attr_type]  # type: ignore
-
-        annotation = Annotated[
-            Optional[attr_type],  # type: ignore
-            self.required,
-            self.case_exact,
-            self.mutability,
-            self.returned,
-            self.uniqueness,
-        ]
-
-        field = Field(
-            description=self.description,
-            examples=self.canonical_values,
-            serialization_alias=self.name,
-            validation_alias=normalize_attribute_name(self.name),
-            default=None,
+            
+        python_type = self.type.to_python(
+            multiple=self.multi_valued,
+            reference_types=self.reference_types
         )
+        
+        field = Field(
+            default=None if not self.required else ...,
+            description=self.description,
+            alias=self.name,
+            title=self.name,
+            examples=self.canonical_values,
+            json_schema_extra={
+                "mutability": self.mutability,
+                "returned": self.returned,
+                "uniqueness": self.uniqueness,
+                "caseExact": self.case_exact,
+                "referenceTypes": self.reference_types,
+            }
+        )
+        
+        return (python_type, field)
 
-        return annotation, field
-
-    def get_attribute(self, attribute_name: str) -> Optional["Attribute"]:
+    def get_attribute(self, attribute_name: str) ->Optional['Attribute']:
         """Find an attribute by its name."""
-        for sub_attribute in self.sub_attributes or []:
-            if sub_attribute.name == attribute_name:
-                return sub_attribute
+        if not self.sub_attributes:
+            return None
+        for attr in self.sub_attributes:
+            if attr.name == attribute_name:
+                return attr
         return None
 
     def __getitem__(self, name):
