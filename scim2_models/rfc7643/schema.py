@@ -35,13 +35,27 @@ from .resource import Extension
 from .resource import Resource
 
 
-def make_python_identifier(identifier: str) -> str:
+def make_python_identifier(identifier: str) ->str:
     """Sanitize string to be a suitable Python/Pydantic class attribute name."""
-    sanitized = re.sub(r"\W|^(?=\d)", "", identifier)
-    if sanitized in RESERVED_WORDS:
-        sanitized = f"{sanitized}_"
-
-    return sanitized
+    if not identifier:
+        return "_"
+    
+    # Handle reserved words
+    if identifier.lower() in RESERVED_WORDS:
+        return f"{identifier}_"
+    
+    # Replace invalid characters with underscore
+    identifier = re.sub(r'[^a-zA-Z0-9_]', '_', identifier)
+    
+    # Ensure first character is valid
+    if not identifier[0].isalpha() and identifier[0] != '_':
+        identifier = f"_{identifier}"
+    
+    # Ensure we don't end up with empty string
+    if not identifier:
+        return "_"
+    
+    return identifier
 
 
 def make_python_model(
@@ -49,7 +63,6 @@ def make_python_model(
     base: Optional[type[BaseModel]] = None,
     multiple=False,
 ) -> Union[Resource, Extension]:
-    """Build a Python model from a Schema or an Attribute object."""
     if isinstance(obj, Attribute):
         pydantic_attributes = {
             to_snake(make_python_identifier(attr.name)): attr.to_python()
@@ -69,8 +82,9 @@ def make_python_model(
             Field(default=[obj.id]),
         )
 
+    return model
+
     model_name = to_pascal(to_snake(obj.name))
-    model = create_model(model_name, __base__=base, **pydantic_attributes)
 
     # Set the ComplexType class as a member of the model
     # e.g. make Member an attribute of Group
@@ -78,8 +92,8 @@ def make_python_model(
         attr_type = model.get_field_root_type(attr_name)
         if is_complex_attribute(attr_type):
             setattr(model, attr_type.__name__, attr_type)
-
-    return model
+    """Build a Python model from a Schema or an Attribute object."""
+    model = create_model(model_name, __base__=base, **pydantic_attributes)
 
 
 class Attribute(ComplexAttribute):
@@ -254,33 +268,33 @@ class Attribute(ComplexAttribute):
 
 class Schema(Resource):
     schemas: Annotated[list[str], Required.true] = [
-        "urn:ietf:params:scim:schemas:core:2.0:Schema"
-    ]
-
+        'urn:ietf:params:scim:schemas:core:2.0:Schema']
     id: Annotated[Optional[str], Mutability.read_only, Required.true] = None
     """The unique URI of the schema."""
-
-    name: Annotated[
-        Optional[str], Mutability.read_only, Returned.default, Required.true
-    ] = None
+    name: Annotated[Optional[str], Mutability.read_only, Returned.default,
+        Required.true] = None
     """The schema's human-readable name."""
-
-    description: Annotated[Optional[str], Mutability.read_only, Returned.default] = None
+    description: Annotated[Optional[str], Mutability.read_only, Returned.
+        default] = None
     """The schema's human-readable description."""
-
-    attributes: Annotated[
-        Optional[list[Attribute]], Mutability.read_only, Required.true
-    ] = None
+    attributes: Annotated[Optional[list[Attribute]], Mutability.read_only,
+        Required.true] = None
     """A complex type that defines service provider attributes and their
     qualities via the following set of sub-attributes."""
 
-    @field_validator("id")
+    @field_validator('id')
     @classmethod
-    def urn_id(cls, value: str) -> str:
+    def urn_id(cls, value: str) ->str:
         """Ensure that schema ids are URI, as defined in RFC7643 §7."""
-        return str(Url(value))
+        if not value:
+            raise ValueError("Schema ID cannot be empty")
+        try:
+            Url(value)
+        except ValueError as e:
+            raise ValueError(f"Invalid schema URI: {value}") from e
+        return value
 
-    def get_attribute(self, attribute_name: str) -> Optional[Attribute]:
+    def get_attribute(self, attribute_name: str) ->Optional[Attribute]:
         """Find an attribute by its name."""
         for attribute in self.attributes or []:
             if attribute.name == attribute_name:
