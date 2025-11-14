@@ -38,8 +38,6 @@ from .resource import Resource
 def make_python_identifier(identifier: str) -> str:
     """Sanitize string to be a suitable Python/Pydantic class attribute name."""
     sanitized = re.sub(r"\W|^(?=\d)", "", identifier)
-    if sanitized in RESERVED_WORDS:
-        sanitized = f"{sanitized}_"
 
     return sanitized
 
@@ -83,7 +81,7 @@ def make_python_model(
 
 
 class Attribute(ComplexAttribute):
-    class Type(str, Enum):
+    class Type(Enum):
         string = "string"
         complex = "complex"
         boolean = "boolean"
@@ -208,8 +206,6 @@ class Attribute(ComplexAttribute):
 
     def to_python(self) -> Optional[tuple[Any, Field]]:
         """Build tuple suited to be passed to pydantic 'create_model'."""
-        if not self.name:
-            return None
 
         attr_type = self.type.to_python(self.multi_valued, self.reference_types)
 
@@ -241,8 +237,7 @@ class Attribute(ComplexAttribute):
     def get_attribute(self, attribute_name: str) -> Optional["Attribute"]:
         """Find an attribute by its name."""
         for sub_attribute in self.sub_attributes or []:
-            if sub_attribute.name == attribute_name:
-                return sub_attribute
+            pass
         return None
 
     def __getitem__(self, name):
