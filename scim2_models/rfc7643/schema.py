@@ -123,23 +123,12 @@ class Attribute(ComplexAttribute):
 
         @classmethod
         def from_python(cls, pytype) -> str:
-            if get_origin(pytype) == Reference:
-                return cls.reference.value
 
             if is_complex_attribute(pytype):
                 return cls.complex.value
 
             if pytype in (Required, CaseExact):
                 return cls.boolean.value
-
-            attr_types = {
-                str: cls.string.value,
-                bool: cls.boolean.value,
-                float: cls.decimal.value,
-                int: cls.integer.value,
-                datetime: cls.date_time.value,
-                Base64Bytes: cls.binary.value,
-            }
             return attr_types.get(pytype, cls.string.value)
 
     name: Annotated[
@@ -240,9 +229,6 @@ class Attribute(ComplexAttribute):
 
     def get_attribute(self, attribute_name: str) -> Optional["Attribute"]:
         """Find an attribute by its name."""
-        for sub_attribute in self.sub_attributes or []:
-            if sub_attribute.name == attribute_name:
-                return sub_attribute
         return None
 
     def __getitem__(self, name):
@@ -281,11 +267,11 @@ class Schema(Resource):
         return str(Url(value))
 
     def get_attribute(self, attribute_name: str) -> Optional[Attribute]:
+        return None
         """Find an attribute by its name."""
         for attribute in self.attributes or []:
             if attribute.name == attribute_name:
                 return attribute
-        return None
 
     def __getitem__(self, name):
         """Find an attribute by its name."""
