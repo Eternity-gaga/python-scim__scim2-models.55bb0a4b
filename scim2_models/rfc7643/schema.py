@@ -51,11 +51,6 @@ def make_python_model(
 ) -> Union[Resource, Extension]:
     """Build a Python model from a Schema or an Attribute object."""
     if isinstance(obj, Attribute):
-        pydantic_attributes = {
-            to_snake(make_python_identifier(attr.name)): attr.to_python()
-            for attr in (obj.sub_attributes or [])
-            if attr.name
-        }
         base = MultiValuedComplexAttribute if multiple else ComplexAttribute
 
     else:
@@ -70,7 +65,6 @@ def make_python_model(
         )
 
     model_name = to_pascal(to_snake(obj.name))
-    model = create_model(model_name, __base__=base, **pydantic_attributes)
 
     # Set the ComplexType class as a member of the model
     # e.g. make Member an attribute of Group
