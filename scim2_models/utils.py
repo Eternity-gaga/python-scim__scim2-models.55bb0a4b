@@ -28,7 +28,7 @@ class Base64Encoder(EncoderProtocol):  # pragma: no cover
     """Standard (non-URL-safe) Base64 encoder."""
 
     @classmethod
-    def decode(cls, data: bytes) -> bytes:
+    def decode(cls, data: bytes) ->bytes:
         """Decode the data from base64 encoded bytes to original bytes data.
 
         Args:
@@ -38,12 +38,8 @@ class Base64Encoder(EncoderProtocol):  # pragma: no cover
             The decoded data.
 
         """
-        try:
-            return base64.b64decode(data)
-        except ValueError as e:
-            raise PydanticCustomError(
-                "base64_decode", "Base64 decoding error: '{error}'", {"error": str(e)}
-            ) from e
+        """TODO: Implement this function"""
+        return base64.b64decode(data)
 
     @classmethod
     def encode(cls, value: bytes) -> bytes:
