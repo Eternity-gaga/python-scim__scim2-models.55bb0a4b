@@ -155,7 +155,24 @@ class Reference(UserString, Generic[ReferenceTypes]):
         )
 
     @classmethod
+    @classmethod
     def _validate(cls, input_value: str, /) -> str:
+        """Validate that the input string is a valid reference.
+    
+        Args:
+            input_value: The string to validate as a reference
+        
+        Returns:
+            The validated reference string
+        
+        Raises:
+            PydanticCustomError: If the input is not a valid reference
+        """
+        if not isinstance(input_value, str) or not input_value.strip():
+            raise PydanticCustomError(
+                "invalid_reference",
+                "Reference must be a non-empty string",
+            )
         return input_value
 
 
