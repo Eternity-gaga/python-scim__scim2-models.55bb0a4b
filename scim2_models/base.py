@@ -605,10 +605,6 @@ class BaseModel(PydanticBaseModel):
     ) -> Self:
         """Check if 'immutable' attributes have been mutated in replacement requests."""
         from scim2_models.rfc7643.resource import Resource
-
-        value = handler(value)
-
-        context = info.context.get("scim") if info.context else None
         original = info.context.get("original") if info.context else None
         if (
             context == Context.RESOURCE_REPLACEMENT_REQUEST
