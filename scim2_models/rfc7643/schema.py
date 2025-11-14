@@ -35,13 +35,27 @@ from .resource import Extension
 from .resource import Resource
 
 
-def make_python_identifier(identifier: str) -> str:
+def make_python_identifier(identifier: str) ->str:
     """Sanitize string to be a suitable Python/Pydantic class attribute name."""
-    sanitized = re.sub(r"\W|^(?=\d)", "", identifier)
-    if sanitized in RESERVED_WORDS:
-        sanitized = f"{sanitized}_"
-
-    return sanitized
+    if not identifier:
+        return "_"
+    
+    # Handle reserved words
+    if identifier.lower() in RESERVED_WORDS:
+        return f"{identifier}_"
+    
+    # Replace invalid characters with underscore
+    identifier = re.sub(r'[^a-zA-Z0-9_]', '_', identifier)
+    
+    # Ensure first character is valid
+    if not identifier[0].isalpha() and identifier[0] != '_':
+        identifier = f"_{identifier}"
+    
+    # Ensure we don't end up with empty string
+    if not identifier:
+        return "_"
+    
+    return identifier
 
 
 def make_python_model(
@@ -131,15 +145,6 @@ class Attribute(ComplexAttribute):
 
             if pytype in (Required, CaseExact):
                 return cls.boolean.value
-
-            attr_types = {
-                str: cls.string.value,
-                bool: cls.boolean.value,
-                float: cls.decimal.value,
-                int: cls.integer.value,
-                datetime: cls.date_time.value,
-                Base64Bytes: cls.binary.value,
-            }
             return attr_types.get(pytype, cls.string.value)
 
     name: Annotated[
