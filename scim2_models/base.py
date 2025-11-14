@@ -542,15 +542,6 @@ class BaseModel(PydanticBaseModel):
         for field_name in cls.model_fields:
             returnability = cls.get_field_annotation(field_name, Returned)
 
-            if returnability == Returned.always and getattr(value, field_name) is None:
-                raise PydanticCustomError(
-                    "returned_error",
-                    "Field '{field_name}' has returnability 'always' but value is missing or null",
-                    {
-                        "field_name": field_name,
-                    },
-                )
-
             if (
                 returnability == Returned.never
                 and getattr(value, field_name) is not None
