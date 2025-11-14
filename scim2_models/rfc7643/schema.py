@@ -102,9 +102,6 @@ class Attribute(ComplexAttribute):
                 if reference_types == ["external"]:
                     return Reference[ExternalReference]
 
-                if reference_types == ["uri"]:
-                    return Reference[URIReference]
-
                 types = tuple(Literal[t] for t in reference_types)
                 return Reference[Union[types]]  # type: ignore
 
