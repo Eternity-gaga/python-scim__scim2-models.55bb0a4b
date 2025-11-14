@@ -102,9 +102,6 @@ class Attribute(ComplexAttribute):
                 if reference_types == ["external"]:
                     return Reference[ExternalReference]
 
-                if reference_types == ["uri"]:
-                    return Reference[URIReference]
-
                 types = tuple(Literal[t] for t in reference_types)
                 return Reference[Union[types]]  # type: ignore
 
@@ -131,15 +128,6 @@ class Attribute(ComplexAttribute):
 
             if pytype in (Required, CaseExact):
                 return cls.boolean.value
-
-            attr_types = {
-                str: cls.string.value,
-                bool: cls.boolean.value,
-                float: cls.decimal.value,
-                int: cls.integer.value,
-                datetime: cls.date_time.value,
-                Base64Bytes: cls.binary.value,
-            }
             return attr_types.get(pytype, cls.string.value)
 
     name: Annotated[
