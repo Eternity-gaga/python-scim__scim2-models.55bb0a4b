@@ -222,11 +222,19 @@ class Resource(BaseModel, Generic[AnyExtension], metaclass=ResourceMetaclass):
     @staticmethod
     def get_by_payload(resource_types: list[type], payload: dict, **kwargs):
         """Given a resource type list and a payload, find the matching resource type."""
-        if not payload or not payload.get("schemas"):
+        if not isinstance(payload, dict) or "schemas" not in payload:
             return None
-
-        schema = payload["schemas"][0]
-        return Resource.get_by_schema(resource_types, schema, **kwargs)
+        
+        schemas = payload["schemas"]
+        if not isinstance(schemas, list):
+            schemas = [schemas]
+        
+        for schema in schemas:
+            resource_type = Resource.get_by_schema(resource_types, schema, **kwargs)
+            if resource_type is not None:
+                return resource_type
+            
+        return None
 
     @field_serializer("schemas")
     def set_extension_schemas(self, schemas: Annotated[list[str], Required.true]):
