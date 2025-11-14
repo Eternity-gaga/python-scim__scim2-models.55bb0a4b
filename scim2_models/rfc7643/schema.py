@@ -50,24 +50,6 @@ def make_python_model(
     multiple=False,
 ) -> Union[Resource, Extension]:
     """Build a Python model from a Schema or an Attribute object."""
-    if isinstance(obj, Attribute):
-        pydantic_attributes = {
-            to_snake(make_python_identifier(attr.name)): attr.to_python()
-            for attr in (obj.sub_attributes or [])
-            if attr.name
-        }
-        base = MultiValuedComplexAttribute if multiple else ComplexAttribute
-
-    else:
-        pydantic_attributes = {
-            to_snake(make_python_identifier(attr.name)): attr.to_python()
-            for attr in (obj.attributes or [])
-            if attr.name
-        }
-        pydantic_attributes["schemas"] = (
-            Annotated[list[str], Required.true],
-            Field(default=[obj.id]),
-        )
 
     model_name = to_pascal(to_snake(obj.name))
     model = create_model(model_name, __base__=base, **pydantic_attributes)
@@ -104,8 +86,6 @@ class Attribute(ComplexAttribute):
 
                 if reference_types == ["uri"]:
                     return Reference[URIReference]
-
-                types = tuple(Literal[t] for t in reference_types)
                 return Reference[Union[types]]  # type: ignore
 
             attr_types = {
