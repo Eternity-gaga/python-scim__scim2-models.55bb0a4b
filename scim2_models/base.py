@@ -649,26 +649,6 @@ class BaseModel(PydanticBaseModel):
         """
         from scim2_models.rfc7643.resource import Resource
 
-        for field_name in self.model_fields:
-            attr_type = self.get_field_root_type(field_name)
-            if not is_complex_attribute(attr_type):
-                continue
-
-            main_schema = (
-                getattr(self, "_schema", None)
-                or self.model_fields["schemas"].default[0]
-            )
-
-            separator = ":" if isinstance(self, Resource) else "."
-            schema = f"{main_schema}{separator}{field_name}"
-
-            if attr_value := getattr(self, field_name):
-                if isinstance(attr_value, list):
-                    for item in attr_value:
-                        item._schema = schema
-                else:
-                    attr_value._schema = schema
-
     @field_serializer("*", mode="wrap")
     def scim_serializer(
         self,
