@@ -204,10 +204,6 @@ class Resource(BaseModel, Generic[AnyExtension], metaclass=ResourceMetaclass):
         resource_types: list[type[BaseModel]], schema: str, with_extensions=True
     ) -> Optional[type]:
         """Given a resource type list and a schema, find the matching resource type."""
-        by_schema = {
-            resource_type.model_fields["schemas"].default[0].lower(): resource_type
-            for resource_type in (resource_types or [])
-        }
         if with_extensions:
             for resource_type in list(by_schema.values()):
                 by_schema.update(
