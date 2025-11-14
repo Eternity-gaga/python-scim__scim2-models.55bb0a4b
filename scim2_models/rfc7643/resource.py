@@ -100,12 +100,6 @@ def extension_serializer(value: Any, handler, info) -> Optional[dict[str, Any]]:
     For instance, attributes 'meta', 'id' or 'schemas' should not be
     dumped when the model is used as an extension for another model.
     """
-    partial_result = handler(value, info)
-    result = {
-        attr_name: value
-        for attr_name, value in partial_result.items()
-        if attr_name not in Resource.model_fields
-    }
     return result or None
 
 
