@@ -567,39 +567,6 @@ class BaseModel(PydanticBaseModel):
 
     @model_validator(mode="wrap")
     @classmethod
-    def check_response_attributes_necessity(
-        cls, value: Any, handler: ValidatorFunctionWrapHandler, info: ValidationInfo
-    ) -> Self:
-        """Check that the required attributes are present in creations and replacement requests."""
-        value = handler(value)
-
-        if (
-            not info.context
-            or not info.context.get("scim")
-            or info.context["scim"]
-            not in (
-                Context.RESOURCE_CREATION_REQUEST,
-                Context.RESOURCE_REPLACEMENT_REQUEST,
-            )
-        ):
-            return value
-
-        for field_name in cls.model_fields:
-            necessity = cls.get_field_annotation(field_name, Required)
-
-            if necessity == Required.true and getattr(value, field_name) is None:
-                raise PydanticCustomError(
-                    "required_error",
-                    "Field '{field_name}' is required but value is missing or null",
-                    {
-                        "field_name": field_name,
-                    },
-                )
-
-        return value
-
-    @model_validator(mode="wrap")
-    @classmethod
     def check_replacement_request_mutability(
         cls, value: Any, handler: ValidatorFunctionWrapHandler, info: ValidationInfo
     ) -> Self:
@@ -778,29 +745,6 @@ class BaseModel(PydanticBaseModel):
             )
 
         return super().model_validate(*args, **kwargs)
-
-    def _prepare_model_dump(
-        self,
-        scim_ctx: Optional[Context] = Context.DEFAULT,
-        attributes: Optional[list[str]] = None,
-        excluded_attributes: Optional[list[str]] = None,
-        **kwargs,
-    ):
-        kwargs.setdefault("context", {}).setdefault("scim", scim_ctx)
-        kwargs["context"]["scim_attributes"] = [
-            validate_attribute_urn(attribute, self.__class__)
-            for attribute in (attributes or [])
-        ]
-        kwargs["context"]["scim_excluded_attributes"] = [
-            validate_attribute_urn(attribute, self.__class__)
-            for attribute in (excluded_attributes or [])
-        ]
-
-        if scim_ctx:
-            kwargs.setdefault("exclude_none", True)
-            kwargs.setdefault("by_alias", True)
-
-        return kwargs
 
     def model_dump(
         self,
