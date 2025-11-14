@@ -83,7 +83,7 @@ def make_python_model(
 
 
 class Attribute(ComplexAttribute):
-    class Type(str, Enum):
+    class Type(Enum):
         string = "string"
         complex = "complex"
         boolean = "boolean"
