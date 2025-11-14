@@ -74,7 +74,7 @@ class Base64Encoder(EncoderProtocol):  # pragma: no cover
 Base64Bytes = Annotated[bytes, EncodedBytes(encoder=Base64Encoder)]
 
 
-def to_camel(string: str) -> str:
+def to_camel(string: str) ->str:
     """Transform strings to camelCase.
 
     This method is used for attribute name serialization. This is more
@@ -82,9 +82,24 @@ def to_camel(string: str) -> str:
     on alphanumerical characters after specials characters. For instance
     '$ref' stays '$ref'.
     """
-    snake = to_snake(string)
-    camel = re.sub(r"_+([0-9A-Za-z]+)", lambda m: m.group(1).title(), snake)
-    return camel
+    if not string:
+        return string
+    
+    # Handle special case where string starts with non-alphanumeric character
+    if len(string) > 1 and not string[0].isalnum() and string[0] != '_':
+        return string[0] + to_camel(string[1:])
+    
+    words = re.split(r'[_\- ]', string)
+    if not words:
+        return string
+    
+    # First word remains lowercase unless it starts with special char
+    first_word = words[0].lower()
+    
+    # Capitalize first letter of remaining words
+    camel_words = [first_word] + [word.capitalize() for word in words[1:] if word]
+    
+    return ''.join(camel_words)
 
 
 def normalize_attribute_name(attribute_name: str) -> str:
