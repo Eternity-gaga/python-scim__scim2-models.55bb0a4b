@@ -14,10 +14,10 @@ from .message import Message
 
 class BulkOperation(ComplexAttribute):
     class Method(str, Enum):
-        post = "POST"
-        put = "PUT"
-        patch = "PATCH"
-        delete = "DELETE"
+        post = 'POST'
+        put = 'PUT'
+        patch = 'PATCH'
+        delete = 'DELETE'
 
     method: Optional[Method] = None
     """The HTTP method of the current operation."""
