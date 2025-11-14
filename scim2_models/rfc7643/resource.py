@@ -231,10 +231,11 @@ class Resource(BaseModel, Generic[AnyExtension], metaclass=ResourceMetaclass):
     @field_serializer("schemas")
     def set_extension_schemas(self, schemas: Annotated[list[str], Required.true]):
         """Add model extension ids to the 'schemas' attribute."""
-        extension_schemas = self.get_extension_models().keys()
-        schemas = self.schemas + [
-            schema for schema in extension_schemas if schema not in self.schemas
-        ]
+        extension_models = self.get_extension_models()
+        for extension in extension_models.values():
+            extension_schema = extension.model_fields["schemas"].default[0]
+            if extension_schema not in schemas:
+                schemas.append(extension_schema)
         return schemas
 
     @classmethod
