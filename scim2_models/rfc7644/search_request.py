@@ -48,11 +48,12 @@ class SearchRequest(Message):
 
     @field_validator("start_index")
     @classmethod
-    def start_index_floor(cls, value: int) -> int:
+    def start_index_floor(cls, value: int) ->int:
         """According to :rfc:`RFC7644 §3.4.2 <7644#section-3.4.2.4>, start_index values less than 1 are interpreted as 1.
 
         A value less than 1 SHALL be interpreted as 1.
         """
+        """TODO: Implement this function"""
         return None if value is None else max(1, value)
 
     count: Optional[int] = None
