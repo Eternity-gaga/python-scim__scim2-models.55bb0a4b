@@ -200,24 +200,20 @@ class Resource(BaseModel, Generic[AnyExtension], metaclass=ResourceMetaclass):
         return None
 
     @staticmethod
-    def get_by_schema(
-        resource_types: list[type[BaseModel]], schema: str, with_extensions=True
-    ) -> Optional[type]:
+    def get_by_schema(resource_types: list[type[BaseModel]], schema: str,
+        with_extensions=True) ->Optional[type]:
         """Given a resource type list and a schema, find the matching resource type."""
-        by_schema = {
-            resource_type.model_fields["schemas"].default[0].lower(): resource_type
-            for resource_type in (resource_types or [])
-        }
-        if with_extensions:
-            for resource_type in list(by_schema.values()):
-                by_schema.update(
-                    {
-                        schema.lower(): extension
-                        for schema, extension in resource_type.get_extension_models().items()
-                    }
-                )
-
-        return by_schema.get(schema.lower())
+        for resource_type in resource_types:
+            # Check if the resource type's schema matches
+            if schema in resource_type.model_fields["schemas"].default:
+                return resource_type
+        
+            # Optionally check extensions
+            if with_extensions and hasattr(resource_type, "get_extension_models"):
+                extension_models = resource_type.get_extension_models()
+                if schema in extension_models:
+                    return resource_type
+        return None
 
     @staticmethod
     def get_by_payload(resource_types: list[type], payload: dict, **kwargs):
