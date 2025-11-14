@@ -135,7 +135,7 @@ class ResourceMetaclass(BaseModelType):
         return klass
 
 
-class Resource(BaseModel, Generic[AnyExtension], metaclass=ResourceMetaclass):
+class Resource(BaseModel, metaclass=ResourceMetaclass):
     schemas: Annotated[list[str], Required.true]
     """The "schemas" attribute is a REQUIRED attribute and is an array of
     Strings containing URIs that are used to indicate the namespaces of the
