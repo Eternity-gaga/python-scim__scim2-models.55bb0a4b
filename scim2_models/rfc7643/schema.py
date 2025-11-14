@@ -102,9 +102,6 @@ class Attribute(ComplexAttribute):
                 if reference_types == ["external"]:
                     return Reference[ExternalReference]
 
-                if reference_types == ["uri"]:
-                    return Reference[URIReference]
-
                 types = tuple(Literal[t] for t in reference_types)
                 return Reference[Union[types]]  # type: ignore
 
@@ -238,7 +235,7 @@ class Attribute(ComplexAttribute):
 
         return annotation, field
 
-    def get_attribute(self, attribute_name: str) -> Optional["Attribute"]:
+    def get_attribute(self, attribute_name: str) ->Optional['Attribute']:
         """Find an attribute by its name."""
         for sub_attribute in self.sub_attributes or []:
             if sub_attribute.name == attribute_name:
@@ -276,9 +273,25 @@ class Schema(Resource):
 
     @field_validator("id")
     @classmethod
-    def urn_id(cls, value: str) -> str:
+    def urn_id(cls, value: str) ->str:
         """Ensure that schema ids are URI, as defined in RFC7643 §7."""
-        return str(Url(value))
+        if not value:
+            raise ValueError("Schema ID cannot be empty")
+    
+        # Basic URI pattern check (covers both URN and URL formats)
+        uri_pattern = re.compile(
+            r'^(?:[a-z][a-z0-9+.-]*:)?//'  # scheme (optional) and ://
+            r'(?:[^:@/]+(?::[^@/]+)?@)?'  # user:pass authentication (optional)
+            r'(?:[^\s:/?#]+)'  # domain or URN namespace
+            r'(?::\d+)?'  # port (optional)
+            r'(?:[/?#][^\s]*)?$',  # path/query/fragment (optional)
+            re.IGNORECASE
+        )
+    
+        if not uri_pattern.match(value) and not value.startswith('urn:'):
+            raise ValueError(f"Invalid schema ID '{value}'. Must be a valid URI")
+    
+        return value
 
     def get_attribute(self, attribute_name: str) -> Optional[Attribute]:
         """Find an attribute by its name."""
