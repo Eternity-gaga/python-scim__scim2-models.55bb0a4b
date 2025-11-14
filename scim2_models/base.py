@@ -63,13 +63,20 @@ def validate_model_attribute(model: type["BaseModel"], attribute_base: str) -> N
         validate_model_attribute(attribute_type, sub_attribute_base)
 
 
-def extract_schema_and_attribute_base(attribute_urn: str) -> tuple[str, str]:
-    # Extract the schema urn part and the attribute name part from attribute
-    # name, as defined in :rfc:`RFC7644 §3.10 <7644#section-3.10>`.
-
-    *urn_blocks, attribute_base = attribute_urn.split(":")
-    schema = ":".join(urn_blocks)
-    return schema, attribute_base
+def extract_schema_and_attribute_base(attribute_urn: str) ->tuple[str, str]:
+    """Extract the schema and attribute base from an attribute URN.
+    
+    Args:
+        attribute_urn: The attribute URN to parse (e.g. "schema:attribute" or "attribute")
+        
+    Returns:
+        A tuple containing (schema, attribute_base). If no schema is present in the URN,
+        schema will be None.
+    """
+    if ":" in attribute_urn:
+        schema, attribute_base = attribute_urn.rsplit(":", 1)
+        return schema, attribute_base
+    return None, attribute_urn
 
 
 def validate_attribute_urn(
