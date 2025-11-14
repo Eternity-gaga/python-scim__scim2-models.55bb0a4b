@@ -29,41 +29,39 @@ class ListResponseMetaclass(BaseModelType):
 
         https://docs.pydantic.dev/latest/concepts/unions/#discriminated-unions
         """
-        if not get_origin(resource_union) == Union:
+        if get_origin(resource_union) is Union:
+            types = get_args(resource_union)
+        else:
+            types = (resource_union,)
+    
+        tagged_types = []
+        for t in types:
+            if hasattr(t, "__pydantic_model__"):
+                model = t.__pydantic_model__
+            else:
+                model = t
+            
+            if not hasattr(model, "schemas"):
+                continue
+            
+            schemas = getattr(model, "schemas")
+            if not schemas:
+                continue
+            
+            if isinstance(schemas, list):
+                schema = schemas[0]
+            else:
+                schema = schemas
+            
+            tagged_types.append(Annotated[t, Tag(schema)])
+    
+        if not tagged_types:
             return resource_union
-
-        resource_types = get_args(resource_union)
-
-        def get_schema_from_payload(payload: Any) -> Optional[str]:
-            if not payload:
-                return None
-
-            payload_schemas = (
-                payload.get("schemas", [])
-                if isinstance(payload, dict)
-                else payload.schemas
-            )
-
-            resource_types_schemas = [
-                resource_type.model_fields["schemas"].default[0]
-                for resource_type in resource_types
-            ]
-            common_schemas = [
-                schema for schema in payload_schemas if schema in resource_types_schemas
-            ]
-            return common_schemas[0] if common_schemas else None
-
-        discriminator = Discriminator(get_schema_from_payload)
-
-        def get_tag(resource_type: type[BaseModel]) -> Tag:
-            return Tag(resource_type.model_fields["schemas"].default[0])
-
-        tagged_resources = [
-            Annotated[resource_type, get_tag(resource_type)]
-            for resource_type in resource_types
-        ]
-        union = Union[tuple(tagged_resources)]
-        return Annotated[union, discriminator]
+        
+        if len(tagged_types) == 1:
+            return tagged_types[0]
+        
+        return Union[tuple(tagged_types)]
 
     def __new__(cls, name, bases, attrs, **kwargs):
         if kwargs.get("__pydantic_generic_metadata__") and kwargs[
