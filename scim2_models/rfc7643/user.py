@@ -95,28 +95,25 @@ class PhoneNumber(MultiValuedComplexAttribute):
 
 
 class Im(MultiValuedComplexAttribute):
-    class Type(str, Enum):
-        aim = "aim"
-        gtalk = "gtalk"
-        icq = "icq"
-        xmpp = "xmpp"
-        msn = "msn"
-        skype = "skype"
-        qq = "qq"
-        yahoo = "yahoo"
 
+
+    class Type(str, Enum):
+        aim = 'aim'
+        gtalk = 'gtalk'
+        icq = 'icq'
+        xmpp = 'xmpp'
+        msn = 'msn'
+        skype = 'skype'
+        qq = 'qq'
+        yahoo = 'yahoo'
     value: Optional[str] = None
     """Instant messaging address for the User."""
-
     display: Optional[str] = None
     """A human-readable name, primarily used for display purposes."""
-
-    type: Optional[Type] = Field(
-        None, examples=["aim", "gtalk", "icq", "xmpp", "msn", "skype", "qq", "yahoo"]
-    )
+    type: Optional[Type] = Field(None, examples=['aim', 'gtalk', 'icq',
+        'xmpp', 'msn', 'skype', 'qq', 'yahoo'])
     """A label indicating the attribute's function, e.g., 'aim', 'gtalk',
     'xmpp'."""
-
     primary: Optional[bool] = None
     """A Boolean value indicating the 'primary' or preferred attribute value
     for this attribute, e.g., the preferred messenger or primary messenger."""
