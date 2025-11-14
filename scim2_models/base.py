@@ -632,8 +632,6 @@ class BaseModel(PydanticBaseModel):
                     "Field '{field_name}' is immutable but the request value is different than the original value.",
                     {"field_name": field_name},
                 )
-
-            attr_type = model.get_field_root_type(field_name)
             if is_complex_attribute(attr_type) and not model.get_field_multiplicity(
                 field_name
             ):
