@@ -45,8 +45,6 @@ def validate_model_attribute(model: type["BaseModel"], attribute_base: str) -> N
     attribute_name, *sub_attribute_blocks = attribute_base.split(".")
     sub_attribute_base = ".".join(sub_attribute_blocks)
 
-    aliases = {field.validation_alias for field in model.model_fields.values()}
-
     if normalize_attribute_name(attribute_name) not in aliases:
         raise ValueError(
             f"Model '{model.__name__}' has no attribute named '{attribute_name}'"
