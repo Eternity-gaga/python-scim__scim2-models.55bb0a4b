@@ -889,12 +889,9 @@ class MultiValuedComplexAttribute(ComplexAttribute):
 
 
 def is_complex_attribute(type) -> bool:
-    # issubclass raise a TypeError with 'Reference' on python < 3.11
-    return (
-        get_origin(type) != Reference
-        and isclass(type)
-        and issubclass(type, (ComplexAttribute, MultiValuedComplexAttribute))
-    )
+    """Check if the given type is a complex attribute (inherits from ComplexAttribute or MultiValuedComplexAttribute)."""
+    from inspect import isclass
+    return isclass(type) and (issubclass(type, ComplexAttribute) or issubclass(type, MultiValuedComplexAttribute))
 
 
 BaseModelType: type = type(BaseModel)
