@@ -280,22 +280,22 @@ def dedicated_attributes(model):
 
 
 def model_to_schema(model: type[BaseModel]):
+    """Convert a Pydantic model to a SCIM schema representation."""
     from scim2_models.rfc7643.schema import Schema
 
-    schema_urn = model.model_fields["schemas"].default[0]
-    field_infos = dedicated_attributes(model)
     attributes = [
         model_attribute_to_attribute(model, attribute_name)
-        for attribute_name in field_infos
-        if attribute_name != "schemas"
+        for attribute_name in dedicated_attributes(model)
     ]
-    schema = Schema(
+
+    schemas = model.model_fields["schemas"].default if hasattr(model, "model_fields") and "schemas" in model.model_fields else None
+
+    return Schema(
+        schemas=schemas,
         name=model.__name__,
-        id=schema_urn,
-        description=model.__doc__ or model.__name__,
+        description=model.__doc__,
         attributes=attributes,
     )
-    return schema
 
 
 def get_reference_types(type) -> list[str]:
