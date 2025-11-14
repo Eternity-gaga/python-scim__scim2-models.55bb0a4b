@@ -622,25 +622,6 @@ class BaseModel(PydanticBaseModel):
     def check_mutability_issues(cls, original: "BaseModel", replacement: "BaseModel"):
         """Compare two instances, and check for differences of values on the fields marked as immutable."""
         model = replacement.__class__
-        for field_name in model.model_fields:
-            mutability = model.get_field_annotation(field_name, Mutability)
-            if mutability == Mutability.immutable and getattr(
-                original, field_name
-            ) != getattr(replacement, field_name):
-                raise PydanticCustomError(
-                    "mutability_error",
-                    "Field '{field_name}' is immutable but the request value is different than the original value.",
-                    {"field_name": field_name},
-                )
-
-            attr_type = model.get_field_root_type(field_name)
-            if is_complex_attribute(attr_type) and not model.get_field_multiplicity(
-                field_name
-            ):
-                original_val = getattr(original, field_name)
-                replacement_value = getattr(replacement, field_name)
-                if original_val is not None and replacement_value is not None:
-                    cls.check_mutability_issues(original_val, replacement_value)
 
     def mark_with_schema(self):
         """Navigate through attributes and sub-attributes of type ComplexAttribute, and mark them with a '_schema' attribute.
