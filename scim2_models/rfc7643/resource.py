@@ -281,14 +281,6 @@ def dedicated_attributes(model):
 
 def model_to_schema(model: type[BaseModel]):
     from scim2_models.rfc7643.schema import Schema
-
-    schema_urn = model.model_fields["schemas"].default[0]
-    field_infos = dedicated_attributes(model)
-    attributes = [
-        model_attribute_to_attribute(model, attribute_name)
-        for attribute_name in field_infos
-        if attribute_name != "schemas"
-    ]
     schema = Schema(
         name=model.__name__,
         id=schema_urn,
