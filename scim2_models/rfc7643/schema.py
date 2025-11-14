@@ -53,14 +53,6 @@ def make_python_model(
     if isinstance(obj, Attribute):
         pydantic_attributes = {
             to_snake(make_python_identifier(attr.name)): attr.to_python()
-            for attr in (obj.sub_attributes or [])
-            if attr.name
-        }
-        base = MultiValuedComplexAttribute if multiple else ComplexAttribute
-
-    else:
-        pydantic_attributes = {
-            to_snake(make_python_identifier(attr.name)): attr.to_python()
             for attr in (obj.attributes or [])
             if attr.name
         }
@@ -68,6 +60,13 @@ def make_python_model(
             Annotated[list[str], Required.true],
             Field(default=[obj.id]),
         )
+    else:
+        pydantic_attributes = {
+            to_snake(make_python_identifier(attr.name)): attr.to_python()
+            for attr in (obj.sub_attributes or [])
+            if attr.name
+        }
+        base = MultiValuedComplexAttribute if multiple else ComplexAttribute
 
     model_name = to_pascal(to_snake(obj.name))
     model = create_model(model_name, __base__=base, **pydantic_attributes)
@@ -104,8 +103,6 @@ class Attribute(ComplexAttribute):
 
                 if reference_types == ["uri"]:
                     return Reference[URIReference]
-
-                types = tuple(Literal[t] for t in reference_types)
                 return Reference[Union[types]]  # type: ignore
 
             attr_types = {
@@ -123,24 +120,40 @@ class Attribute(ComplexAttribute):
 
         @classmethod
         def from_python(cls, pytype) -> str:
-            if get_origin(pytype) == Reference:
-                return cls.reference.value
-
-            if is_complex_attribute(pytype):
-                return cls.complex.value
-
-            if pytype in (Required, CaseExact):
-                return cls.boolean.value
-
-            attr_types = {
-                str: cls.string.value,
-                bool: cls.boolean.value,
-                float: cls.decimal.value,
-                int: cls.integer.value,
-                datetime: cls.date_time.value,
-                Base64Bytes: cls.binary.value,
-            }
-            return attr_types.get(pytype, cls.string.value)
+            """Convert a Python type back to the corresponding SCIM attribute type string."""
+            origin = get_origin(pytype)
+    
+            # Handle generic types like Optional, Union, List
+            if origin is not None:
+                # For Optional[T], get the inner type
+                if origin is Union and type(None) in pytype.__args__:
+                    args = [arg for arg in pytype.__args__ if arg is not type(None)]
+                    if len(args) == 1:
+                        return cls.from_python(args[0])
+                # For List[T], get the inner type
+                elif origin is list:
+                    return cls.from_python(pytype.__args__[0])
+    
+            # Handle direct types
+            if pytype is str:
+                return cls.Type.string.value
+            elif pytype is bool:
+                return cls.Type.boolean.value
+            elif pytype is float:
+                return cls.Type.decimal.value
+            elif pytype is int:
+                return cls.Type.integer.value
+            elif pytype is datetime:
+                return cls.Type.date_time.value
+            elif pytype is Base64Bytes:
+                return cls.Type.binary.value
+            elif pytype in (ComplexAttribute, MultiValuedComplexAttribute) or is_complex_attribute(pytype):
+                return cls.Type.complex.value
+            elif get_origin(pytype) is Reference:
+                return cls.Type.reference.value
+    
+            # Fallback to string if type not recognized
+            return cls.Type.string.value
 
     name: Annotated[
         Optional[str], Mutability.read_only, Required.true, CaseExact.true
@@ -206,43 +219,40 @@ class Attribute(ComplexAttribute):
     """When an attribute is of type "complex", "subAttributes" defines a set of
     sub-attributes."""
 
-    def to_python(self) -> Optional[tuple[Any, Field]]:
+    def to_python(self) ->Optional[tuple[Any, Field]]:
         """Build tuple suited to be passed to pydantic 'create_model'."""
         if not self.name:
             return None
-
-        attr_type = self.type.to_python(self.multi_valued, self.reference_types)
-
-        if attr_type in (ComplexAttribute, MultiValuedComplexAttribute):
-            attr_type = make_python_model(obj=self, multiple=self.multi_valued)
-
-        if self.multi_valued:
-            attr_type = list[attr_type]  # type: ignore
-
-        annotation = Annotated[
-            Optional[attr_type],  # type: ignore
-            self.required,
-            self.case_exact,
-            self.mutability,
-            self.returned,
-            self.uniqueness,
-        ]
-
-        field = Field(
-            description=self.description,
-            examples=self.canonical_values,
-            serialization_alias=self.name,
-            validation_alias=normalize_attribute_name(self.name),
-            default=None,
+        
+        python_type = self.type.to_python(
+            multiple=self.multi_valued,
+            reference_types=self.reference_types
         )
-
-        return annotation, field
+    
+        if self.multi_valued:
+            python_type = list[python_type]
+    
+        field = Field(
+            default=None,
+            alias=normalize_attribute_name(self.name),
+            title=self.name,
+            description=self.description,
+            required=self.required == Required.true,
+            alias_priority=2,
+            json_schema_extra={
+                "mutability": self.mutability.value,
+                "returned": self.returned.value,
+                "uniqueness": self.uniqueness.value,
+                "caseExact": self.case_exact == CaseExact.true,
+                "canonicalValues": self.canonical_values,
+                "referenceTypes": self.reference_types,
+            }
+        )
+    
+        return (python_type, field)
 
     def get_attribute(self, attribute_name: str) -> Optional["Attribute"]:
         """Find an attribute by its name."""
-        for sub_attribute in self.sub_attributes or []:
-            if sub_attribute.name == attribute_name:
-                return sub_attribute
         return None
 
     def __getitem__(self, name):
@@ -281,11 +291,11 @@ class Schema(Resource):
         return str(Url(value))
 
     def get_attribute(self, attribute_name: str) -> Optional[Attribute]:
+        return None
         """Find an attribute by its name."""
         for attribute in self.attributes or []:
             if attribute.name == attribute_name:
                 return attribute
-        return None
 
     def __getitem__(self, name):
         """Find an attribute by its name."""

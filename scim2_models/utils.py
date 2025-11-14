@@ -24,7 +24,7 @@ def int_to_str(status: Optional[int]) -> Optional[str]:
 
 
 # Copied from Pydantic 2.10 repository
-class Base64Encoder(EncoderProtocol):  # pragma: no cover
+class Base64Encoder(EncoderProtocol):
     """Standard (non-URL-safe) Base64 encoder."""
 
     @classmethod
@@ -38,12 +38,7 @@ class Base64Encoder(EncoderProtocol):  # pragma: no cover
             The decoded data.
 
         """
-        try:
-            return base64.b64decode(data)
-        except ValueError as e:
-            raise PydanticCustomError(
-                "base64_decode", "Base64 decoding error: '{error}'", {"error": str(e)}
-            ) from e
+        return base64.b64decode(data)
 
     @classmethod
     def encode(cls, value: bytes) -> bytes:
@@ -59,14 +54,14 @@ class Base64Encoder(EncoderProtocol):  # pragma: no cover
         return base64.b64encode(value)
 
     @classmethod
-    def get_json_format(cls) -> Literal["base64"]:
+    def get_json_format(cls) -> Literal['base64']:
         """Get the JSON format for the encoded data.
 
         Returns:
             The JSON format for the encoded data.
 
         """
-        return "base64"
+        return 'base64'
 
 
 # Compatibility with Pydantic <2.10
