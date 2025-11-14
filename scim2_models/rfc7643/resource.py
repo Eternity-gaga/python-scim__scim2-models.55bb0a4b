@@ -78,16 +78,16 @@ class Meta(ComplexAttribute):
 
 
 class Extension(BaseModel):
+
     @classmethod
     def to_schema(cls):
         """Build a :class:`~scim2_models.Schema` from the current extension class."""
         return model_to_schema(cls)
 
     @classmethod
-    def from_schema(cls, schema) -> "Extension":
+    def from_schema(cls, schema) -> 'Extension':
         """Build a :class:`~scim2_models.Extension` subclass from the schema definition."""
         from .schema import make_python_model
-
         return make_python_model(schema, cls)
 
 
