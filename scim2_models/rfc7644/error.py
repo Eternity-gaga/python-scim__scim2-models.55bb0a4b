@@ -82,11 +82,8 @@ class Error(Message):
     @classmethod
     def make_no_target_error(cls):
         """Pre-defined error intended to be raised when the specified "path" did not yield an attribute or attribute value that could be operated on.  This occurs when the specified "path" value contains a filter that yields no match."""
-        return Error(
-            status=400,
-            scim_type="noTarget",
-            detail="""The specified "path" did not yield an attribute or attribute value that could be operated on.  This occurs when the specified "path" value contains a filter that yields no match.""",
-        )
+        """TODO: Implement this function"""
+        pass
 
     @classmethod
     def make_invalid_value_error(cls):
