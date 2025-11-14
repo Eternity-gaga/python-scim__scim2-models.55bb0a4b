@@ -279,7 +279,15 @@ class Context(Enum):
     """
 
     @classmethod
-    def is_request(cls, ctx: "Context") -> bool:
+    def is_request(cls, ctx: 'Context') ->bool:
+        """Check if the context is a request context.
+
+        Returns True if the context is one of:
+        - RESOURCE_CREATION_REQUEST
+        - RESOURCE_QUERY_REQUEST
+        - RESOURCE_REPLACEMENT_REQUEST 
+        - SEARCH_REQUEST
+        """
         return ctx in (
             cls.RESOURCE_CREATION_REQUEST,
             cls.RESOURCE_QUERY_REQUEST,
