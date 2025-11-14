@@ -787,10 +787,6 @@ class BaseModel(PydanticBaseModel):
         **kwargs,
     ):
         kwargs.setdefault("context", {}).setdefault("scim", scim_ctx)
-        kwargs["context"]["scim_attributes"] = [
-            validate_attribute_urn(attribute, self.__class__)
-            for attribute in (attributes or [])
-        ]
         kwargs["context"]["scim_excluded_attributes"] = [
             validate_attribute_urn(attribute, self.__class__)
             for attribute in (excluded_attributes or [])
