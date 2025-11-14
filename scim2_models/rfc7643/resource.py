@@ -165,10 +165,27 @@ class Resource(BaseModel, Generic[AnyExtension], metaclass=ResourceMetaclass):
     """A complex attribute containing resource metadata."""
 
     def __getitem__(self, item: Any):
-        if not isinstance(item, type) or not issubclass(item, Extension):
-            raise KeyError(f"{item} is not a valid extension type")
-
-        return getattr(self, item.__name__)
+        """Allow dictionary-style access to the resource's attributes.
+    
+        Args:
+            item: Either an attribute name (str) or an Extension type.
+        
+        Returns:
+            The value of the requested attribute.
+        
+        Raises:
+            KeyError: If the attribute doesn't exist.
+        """
+        if isinstance(item, type) and issubclass(item, Extension):
+            return getattr(self, item.__name__)
+        elif isinstance(item, str):
+            if hasattr(self, item):
+                return getattr(self, item)
+            # Try normalized attribute name
+            normalized = normalize_attribute_name(item)
+            if hasattr(self, normalized):
+                return getattr(self, normalized)
+        raise KeyError(f"{item} is not a valid attribute or extension type")
 
     def __setitem__(self, item: Any, value: "Resource"):
         if not isinstance(item, type) or not issubclass(item, Extension):
