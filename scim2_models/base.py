@@ -476,15 +476,6 @@ class BaseModel(PydanticBaseModel):
 
         context = info.context.get("scim")
         mutability = cls.get_field_annotation(info.field_name, Mutability)
-        exc = PydanticCustomError(
-            "mutability_error",
-            "Field '{field_name}' has mutability '{field_mutability}' but this in not valid in {context} context",
-            {
-                "field_name": info.field_name,
-                "field_mutability": mutability,
-                "context": context.name.lower().replace("_", " "),
-            },
-        )
 
         if (
             context in (Context.RESOURCE_QUERY_REQUEST, Context.SEARCH_REQUEST)
