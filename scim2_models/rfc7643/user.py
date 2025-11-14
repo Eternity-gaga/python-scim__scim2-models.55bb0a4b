@@ -47,20 +47,18 @@ class Name(ComplexAttribute):
 
 
 class Email(MultiValuedComplexAttribute):
-    class Type(str, Enum):
-        work = "work"
-        home = "home"
-        other = "other"
 
+
+    class Type(str, Enum):
+        work = 'work'
+        home = 'home'
+        other = 'other'
     value: Optional[EmailStr] = None
     """Email addresses for the user."""
-
     display: Optional[str] = None
     """A human-readable name, primarily used for display purposes."""
-
-    type: Optional[Type] = Field(None, examples=["work", "home", "other"])
+    type: Optional[Type] = Field(None, examples=['work', 'home', 'other'])
     """A label indicating the attribute's function, e.g., 'work' or 'home'."""
-
     primary: Optional[bool] = None
     """A Boolean value indicating the 'primary' or preferred attribute value
     for this attribute, e.g., the preferred mailing address or primary email
