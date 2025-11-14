@@ -823,14 +823,9 @@ class BaseModel(PydanticBaseModel):
             dump_kwargs.setdefault("mode", "json")
         return super().model_dump(*args, **dump_kwargs)
 
-    def model_dump_json(
-        self,
-        *args,
-        scim_ctx: Optional[Context] = Context.DEFAULT,
-        attributes: Optional[list[str]] = None,
-        excluded_attributes: Optional[list[str]] = None,
-        **kwargs,
-    ) -> dict:
+    def model_dump_json(self, *args, scim_ctx: Optional[Context]=Context.
+        DEFAULT, attributes: Optional[list[str]]=None, excluded_attributes:
+        Optional[list[str]]=None, **kwargs) ->dict:
         """Create a JSON model representation that can be included in SCIM messages by using Pydantic :code:`BaseModel.model_dump_json`.
 
         :param scim_ctx: If a SCIM context is passed, some default values of
@@ -840,6 +835,8 @@ class BaseModel(PydanticBaseModel):
         dump_kwargs = self._prepare_model_dump(
             scim_ctx, attributes, excluded_attributes, **kwargs
         )
+        if scim_ctx:
+            dump_kwargs.setdefault("mode", "json")
         return super().model_dump_json(*args, **dump_kwargs)
 
     def get_attribute_urn(self, field_name: str) -> str:
