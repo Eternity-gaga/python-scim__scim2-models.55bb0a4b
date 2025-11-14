@@ -177,19 +177,22 @@ class Resource(BaseModel, Generic[AnyExtension], metaclass=ResourceMetaclass):
         setattr(self, item.__name__, value)
 
     @classmethod
-    def get_extension_models(cls) -> dict[str, type[Extension]]:
+    def get_extension_models(cls) ->dict[str, type[Extension]]:
         """Return extension a dict associating extension models with their schemas."""
-        extension_models = cls.__pydantic_generic_metadata__.get("args", [])
-        extension_models = (
-            get_args(extension_models[0])
-            if len(extension_models) == 1 and get_origin(extension_models[0]) == Union
-            else extension_models
-        )
-
-        by_schema = {
-            ext.model_fields["schemas"].default[0]: ext for ext in extension_models
-        }
-        return by_schema
+        extensions = {}
+        for field_name, field_info in cls.model_fields.items():
+            if field_name in Resource.model_fields:
+                continue  # Skip base Resource fields
+            
+            field_type = field_info.annotation
+            if get_origin(field_type) is Annotated:
+                field_type = get_args(field_type)[0]
+            
+            if isinstance(field_type, type) and issubclass(field_type, Extension):
+                schema = field_info.serialization_alias
+                extensions[schema] = field_type
+            
+        return extensions
 
     @classmethod
     def get_extension_model(cls, name_or_schema) -> Optional[type[Extension]]:
