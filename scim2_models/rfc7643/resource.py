@@ -164,17 +164,35 @@ class Resource(BaseModel, Generic[AnyExtension], metaclass=ResourceMetaclass):
     meta: Annotated[Optional[Meta], Mutability.read_only, Returned.default] = None
     """A complex attribute containing resource metadata."""
 
-    def __getitem__(self, item: Any):
-        if not isinstance(item, type) or not issubclass(item, Extension):
-            raise KeyError(f"{item} is not a valid extension type")
+    @classmethod
+    def from_schema(cls, schema) -> "Resource":
+        """Build a :class:`scim2_models.Resource` subclass from the schema definition."""
+        from .schema import make_python_model
 
-        return getattr(self, item.__name__)
+        return make_python_model(schema, cls)
 
     def __setitem__(self, item: Any, value: "Resource"):
         if not isinstance(item, type) or not issubclass(item, Extension):
             raise KeyError(f"{item} is not a valid extension type")
 
         setattr(self, item.__name__, value)
+
+    @classmethod
+    def get_extension_model(cls, name_or_schema) -> Optional[type[Extension]]:
+        """Return an extension by its name or schema."""
+        for schema, extension in cls.get_extension_models().items():
+            if schema == name_or_schema or extension.__name__ == name_or_schema:
+                return extension
+        return None
+
+    @field_serializer("schemas")
+    def set_extension_schemas(self, schemas: Annotated[list[str], Required.true]):
+        """Add model extension ids to the 'schemas' attribute."""
+        extension_schemas = self.get_extension_models().keys()
+        schemas = self.schemas + [
+            schema for schema in extension_schemas if schema not in self.schemas
+        ]
+        return schemas
 
     @classmethod
     def get_extension_models(cls) -> dict[str, type[Extension]]:
@@ -192,12 +210,15 @@ class Resource(BaseModel, Generic[AnyExtension], metaclass=ResourceMetaclass):
         return by_schema
 
     @classmethod
-    def get_extension_model(cls, name_or_schema) -> Optional[type[Extension]]:
-        """Return an extension by its name or schema."""
-        for schema, extension in cls.get_extension_models().items():
-            if schema == name_or_schema or extension.__name__ == name_or_schema:
-                return extension
-        return None
+    def to_schema(cls):
+        """Build a :class:`~scim2_models.Schema` from the current resource class."""
+        return model_to_schema(cls)
+
+    def __getitem__(self, item: Any):
+        if not isinstance(item, type) or not issubclass(item, Extension):
+            raise KeyError(f"{item} is not a valid extension type")
+
+        return getattr(self, item.__name__)
 
     @staticmethod
     def get_by_schema(
@@ -227,27 +248,6 @@ class Resource(BaseModel, Generic[AnyExtension], metaclass=ResourceMetaclass):
 
         schema = payload["schemas"][0]
         return Resource.get_by_schema(resource_types, schema, **kwargs)
-
-    @field_serializer("schemas")
-    def set_extension_schemas(self, schemas: Annotated[list[str], Required.true]):
-        """Add model extension ids to the 'schemas' attribute."""
-        extension_schemas = self.get_extension_models().keys()
-        schemas = self.schemas + [
-            schema for schema in extension_schemas if schema not in self.schemas
-        ]
-        return schemas
-
-    @classmethod
-    def to_schema(cls):
-        """Build a :class:`~scim2_models.Schema` from the current resource class."""
-        return model_to_schema(cls)
-
-    @classmethod
-    def from_schema(cls, schema) -> "Resource":
-        """Build a :class:`scim2_models.Resource` subclass from the schema definition."""
-        from .schema import make_python_model
-
-        return make_python_model(schema, cls)
 
 
 AnyResource = TypeVar("AnyResource", bound="Resource")
