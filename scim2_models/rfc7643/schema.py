@@ -53,14 +53,6 @@ def make_python_model(
     if isinstance(obj, Attribute):
         pydantic_attributes = {
             to_snake(make_python_identifier(attr.name)): attr.to_python()
-            for attr in (obj.sub_attributes or [])
-            if attr.name
-        }
-        base = MultiValuedComplexAttribute if multiple else ComplexAttribute
-
-    else:
-        pydantic_attributes = {
-            to_snake(make_python_identifier(attr.name)): attr.to_python()
             for attr in (obj.attributes or [])
             if attr.name
         }
@@ -68,6 +60,13 @@ def make_python_model(
             Annotated[list[str], Required.true],
             Field(default=[obj.id]),
         )
+    else:
+        pydantic_attributes = {
+            to_snake(make_python_identifier(attr.name)): attr.to_python()
+            for attr in (obj.sub_attributes or [])
+            if attr.name
+        }
+        base = MultiValuedComplexAttribute if multiple else ComplexAttribute
 
     model_name = to_pascal(to_snake(obj.name))
     model = create_model(model_name, __base__=base, **pydantic_attributes)
@@ -254,33 +253,33 @@ class Attribute(ComplexAttribute):
 
 class Schema(Resource):
     schemas: Annotated[list[str], Required.true] = [
-        "urn:ietf:params:scim:schemas:core:2.0:Schema"
-    ]
-
+        'urn:ietf:params:scim:schemas:core:2.0:Schema']
     id: Annotated[Optional[str], Mutability.read_only, Required.true] = None
     """The unique URI of the schema."""
-
-    name: Annotated[
-        Optional[str], Mutability.read_only, Returned.default, Required.true
-    ] = None
+    name: Annotated[Optional[str], Mutability.read_only, Returned.default,
+        Required.true] = None
     """The schema's human-readable name."""
-
-    description: Annotated[Optional[str], Mutability.read_only, Returned.default] = None
+    description: Annotated[Optional[str], Mutability.read_only, Returned.
+        default] = None
     """The schema's human-readable description."""
-
-    attributes: Annotated[
-        Optional[list[Attribute]], Mutability.read_only, Required.true
-    ] = None
+    attributes: Annotated[Optional[list[Attribute]], Mutability.read_only,
+        Required.true] = None
     """A complex type that defines service provider attributes and their
     qualities via the following set of sub-attributes."""
 
-    @field_validator("id")
+    @field_validator('id')
     @classmethod
-    def urn_id(cls, value: str) -> str:
+    def urn_id(cls, value: str) ->str:
         """Ensure that schema ids are URI, as defined in RFC7643 §7."""
-        return str(Url(value))
+        if not value:
+            raise ValueError("Schema ID cannot be empty")
+        try:
+            Url(value)
+        except ValueError as e:
+            raise ValueError(f"Invalid schema URI: {value}") from e
+        return value
 
-    def get_attribute(self, attribute_name: str) -> Optional[Attribute]:
+    def get_attribute(self, attribute_name: str) ->Optional[Attribute]:
         """Find an attribute by its name."""
         for attribute in self.attributes or []:
             if attribute.name == attribute_name:
