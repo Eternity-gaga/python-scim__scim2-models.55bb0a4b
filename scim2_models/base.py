@@ -400,7 +400,7 @@ class CaseExact(Enum):
         return self.value
 
 
-class BaseModel(PydanticBaseModel):
+class BaseModel():
     """Base Model for everything."""
 
     model_config = ConfigDict(
