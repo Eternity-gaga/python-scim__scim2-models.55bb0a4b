@@ -779,28 +779,36 @@ class BaseModel(PydanticBaseModel):
 
         return super().model_validate(*args, **kwargs)
 
-    def _prepare_model_dump(
-        self,
-        scim_ctx: Optional[Context] = Context.DEFAULT,
-        attributes: Optional[list[str]] = None,
-        excluded_attributes: Optional[list[str]] = None,
-        **kwargs,
-    ):
-        kwargs.setdefault("context", {}).setdefault("scim", scim_ctx)
-        kwargs["context"]["scim_attributes"] = [
-            validate_attribute_urn(attribute, self.__class__)
-            for attribute in (attributes or [])
-        ]
-        kwargs["context"]["scim_excluded_attributes"] = [
-            validate_attribute_urn(attribute, self.__class__)
-            for attribute in (excluded_attributes or [])
-        ]
-
-        if scim_ctx:
-            kwargs.setdefault("exclude_none", True)
-            kwargs.setdefault("by_alias", True)
-
-        return kwargs
+    def _prepare_model_dump(self, scim_ctx: Optional[Context]=Context.DEFAULT,
+        attributes: Optional[list[str]]=None, excluded_attributes: Optional[
+        list[str]]=None, **kwargs):
+        """Prepare the keyword arguments for model dumping operations.
+    
+        Args:
+            scim_ctx: The SCIM context for serialization
+            attributes: List of attributes to include
+            excluded_attributes: List of attributes to exclude
+            **kwargs: Additional keyword arguments for model dumping
+        
+        Returns:
+            A dictionary of prepared keyword arguments
+        """
+        dump_kwargs = kwargs.copy()
+    
+        if scim_ctx is not None:
+            context = dump_kwargs.setdefault('context', {})
+            context['scim'] = scim_ctx
+        
+            if attributes is not None:
+                context['scim_attributes'] = attributes
+            
+            if excluded_attributes is not None:
+                context['scim_excluded_attributes'] = excluded_attributes
+            
+            dump_kwargs.setdefault('exclude_none', True)
+            dump_kwargs.setdefault('by_alias', True)
+        
+        return dump_kwargs
 
     def model_dump(
         self,
