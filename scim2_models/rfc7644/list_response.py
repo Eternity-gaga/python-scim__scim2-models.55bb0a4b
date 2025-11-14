@@ -107,17 +107,4 @@ class ListResponse(Message, Generic[AnyResource], metaclass=ListResponseMetaclas
         """:rfc:`RFC7644 §3.4.2 <7644#section-3.4.2.4>` indicates that 'resources' must be set if 'totalResults' is non-zero."""
         obj = handler(value)
 
-        if (
-            not info.context
-            or not info.context.get("scim")
-            or not Context.is_response(info.context["scim"])
-        ):
-            return obj
-
-        if obj.total_results > 0 and not obj.resources:
-            raise PydanticCustomError(
-                "no_resource_error",
-                "Field 'resources' is missing or null but 'total_results' is non-zero.",
-            )
-
         return obj
