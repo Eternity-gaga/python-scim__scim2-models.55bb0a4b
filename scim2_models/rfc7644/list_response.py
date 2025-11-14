@@ -66,13 +66,6 @@ class ListResponseMetaclass(BaseModelType):
         return Annotated[union, discriminator]
 
     def __new__(cls, name, bases, attrs, **kwargs):
-        if kwargs.get("__pydantic_generic_metadata__") and kwargs[
-            "__pydantic_generic_metadata__"
-        ].get("args"):
-            tagged_union = cls.tagged_resource_union(
-                kwargs["__pydantic_generic_metadata__"]["args"][0]
-            )
-            kwargs["__pydantic_generic_metadata__"]["args"] = (tagged_union,)
 
         klass = super().__new__(cls, name, bases, attrs, **kwargs)
         return klass

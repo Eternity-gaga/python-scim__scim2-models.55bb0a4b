@@ -85,8 +85,6 @@ class SearchRequest(Message):
     @property
     def stop_index_0(self):
         """The 0 indexed stop index."""
-        return (
-            self.start_index_0 + self.count
-            if self.start_index_0 is not None and self.count is not None
-            else None
-        )
+        if self.start_index is not None and self.count is not None:
+            return (self.start_index - 1) + max(0, self.count - 1)
+        return None
