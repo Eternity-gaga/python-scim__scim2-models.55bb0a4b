@@ -112,27 +112,31 @@ def extension_serializer(value: Any, handler, info) -> Optional[dict[str, Any]]:
 class ResourceMetaclass(BaseModelType):
     def __new__(cls, name, bases, attrs, **kwargs):
         """Dynamically add a field for each extension."""
-        if "__pydantic_generic_metadata__" in kwargs:
-            extensions = kwargs["__pydantic_generic_metadata__"]["args"][0]
-            extensions = (
-                get_args(extensions)
-                if get_origin(extensions) == Union
-                else [extensions]
-            )
-            for extension in extensions:
-                schema = extension.model_fields["schemas"].default[0]
-                attrs.setdefault("__annotations__", {})[extension.__name__] = Annotated[
+        # Get the generic type parameters from the class
+        generic_metadata = attrs.get("__pydantic_generic_metadata__", {})
+        args = generic_metadata.get("args", [])
+    
+        # Handle Union types (multiple extensions)
+        if args and get_origin(args[0]) == Union:
+            extensions = get_args(args[0])
+        else:
+            extensions = args
+        
+        # Add a field for each extension type
+        for extension in extensions:
+            if not isinstance(extension, type) or not issubclass(extension, Extension):
+                continue
+            
+            extension_name = extension.__name__
+            if extension_name not in attrs:
+                attrs[extension_name] = Annotated[
                     Optional[extension],
                     WrapSerializer(extension_serializer),
+                    Field(None),
                 ]
-                attrs[extension.__name__] = Field(
-                    None,
-                    serialization_alias=schema,
-                    validation_alias=normalize_attribute_name(schema),
-                )
-
-        klass = super().__new__(cls, name, bases, attrs, **kwargs)
-        return klass
+    
+        # Create and return the new class
+        return super().__new__(cls, name, bases, attrs, **kwargs)
 
 
 class Resource(BaseModel, Generic[AnyExtension], metaclass=ResourceMetaclass):
