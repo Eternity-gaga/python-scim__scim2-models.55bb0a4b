@@ -59,14 +59,15 @@ class Base64Encoder(EncoderProtocol):  # pragma: no cover
         return base64.b64encode(value)
 
     @classmethod
-    def get_json_format(cls) -> Literal["base64"]:
+    def get_json_format(cls) ->Literal['base64']:
         """Get the JSON format for the encoded data.
 
         Returns:
             The JSON format for the encoded data.
 
         """
-        return "base64"
+        """TODO: Implement this function"""
+        return 'base64'
 
 
 # Compatibility with Pydantic <2.10
