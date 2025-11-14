@@ -700,16 +700,6 @@ class BaseModel(PydanticBaseModel):
         ):
             return None
 
-        if (
-            scim_ctx
-            in (
-                Context.RESOURCE_QUERY_REQUEST,
-                Context.SEARCH_REQUEST,
-            )
-            and mutability == Mutability.write_only
-        ):
-            return None
-
         return value
 
     def scim_response_serializer(self, value: Any, info: SerializationInfo) -> Any:
