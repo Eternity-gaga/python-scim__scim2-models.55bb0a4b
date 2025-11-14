@@ -24,58 +24,43 @@ from .message import Message
 
 
 class ListResponseMetaclass(BaseModelType):
+
     def tagged_resource_union(resource_union):
         """Build Discriminated Unions, so pydantic can guess which class are needed to instantiate by inspecting a payload.
 
         https://docs.pydantic.dev/latest/concepts/unions/#discriminated-unions
         """
-        if not get_origin(resource_union) == Union:
+        types = get_args(resource_union)
+        if not types:
             return resource_union
 
-        resource_types = get_args(resource_union)
-
-        def get_schema_from_payload(payload: Any) -> Optional[str]:
-            if not payload:
-                return None
-
-            payload_schemas = (
-                payload.get("schemas", [])
-                if isinstance(payload, dict)
-                else payload.schemas
-            )
-
-            resource_types_schemas = [
-                resource_type.model_fields["schemas"].default[0]
-                for resource_type in resource_types
-            ]
-            common_schemas = [
-                schema for schema in payload_schemas if schema in resource_types_schemas
-            ]
-            return common_schemas[0] if common_schemas else None
-
-        discriminator = Discriminator(get_schema_from_payload)
-
-        def get_tag(resource_type: type[BaseModel]) -> Tag:
-            return Tag(resource_type.model_fields["schemas"].default[0])
-
-        tagged_resources = [
-            Annotated[resource_type, get_tag(resource_type)]
-            for resource_type in resource_types
-        ]
-        union = Union[tuple(tagged_resources)]
-        return Annotated[union, discriminator]
+        tagged = []
+        for t in types:
+            origin = get_origin(t) or t
+            if hasattr(origin, '__annotations__') and 'schemas' in origin.__annotations__:
+                schema = origin.__annotations__['schemas']
+                if isinstance(schema, list) and len(schema) > 0:
+                    tag = Tag(schema[0])
+                    tagged.append(Annotated[t, tag])
+        
+        if not tagged:
+            return resource_union
+            
+        return Union[tuple(tagged)] if len(tagged) > 1 else tagged[0]
 
     def __new__(cls, name, bases, attrs, **kwargs):
-        if kwargs.get("__pydantic_generic_metadata__") and kwargs[
-            "__pydantic_generic_metadata__"
-        ].get("args"):
-            tagged_union = cls.tagged_resource_union(
-                kwargs["__pydantic_generic_metadata__"]["args"][0]
-            )
-            kwargs["__pydantic_generic_metadata__"]["args"] = (tagged_union,)
-
-        klass = super().__new__(cls, name, bases, attrs, **kwargs)
-        return klass
+        # Get the generic type parameter (AnyResource)
+        generic_bases = [b for b in bases if hasattr(b, '__parameters__')]
+        if generic_bases:
+            type_param = generic_bases[0].__parameters__[0]
+            
+            # Process the resources field if it exists
+            if 'resources' in attrs and hasattr(attrs['resources'], 'annotation'):
+                resource_union = attrs['resources'].annotation.__args__[0]
+                if get_origin(resource_union) is Union:
+                    attrs['resources'].annotation = List[cls.tagged_resource_union(resource_union)]
+        
+        return super().__new__(cls, name, bases, attrs, **kwargs)
 
 
 class ListResponse(Message, Generic[AnyResource], metaclass=ListResponseMetaclass):

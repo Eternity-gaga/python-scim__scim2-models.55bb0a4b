@@ -53,14 +53,6 @@ def make_python_model(
     if isinstance(obj, Attribute):
         pydantic_attributes = {
             to_snake(make_python_identifier(attr.name)): attr.to_python()
-            for attr in (obj.sub_attributes or [])
-            if attr.name
-        }
-        base = MultiValuedComplexAttribute if multiple else ComplexAttribute
-
-    else:
-        pydantic_attributes = {
-            to_snake(make_python_identifier(attr.name)): attr.to_python()
             for attr in (obj.attributes or [])
             if attr.name
         }
@@ -68,6 +60,13 @@ def make_python_model(
             Annotated[list[str], Required.true],
             Field(default=[obj.id]),
         )
+    else:
+        pydantic_attributes = {
+            to_snake(make_python_identifier(attr.name)): attr.to_python()
+            for attr in (obj.sub_attributes or [])
+            if attr.name
+        }
+        base = MultiValuedComplexAttribute if multiple else ComplexAttribute
 
     model_name = to_pascal(to_snake(obj.name))
     model = create_model(model_name, __base__=base, **pydantic_attributes)
@@ -123,8 +122,6 @@ class Attribute(ComplexAttribute):
 
         @classmethod
         def from_python(cls, pytype) -> str:
-            if get_origin(pytype) == Reference:
-                return cls.reference.value
 
             if is_complex_attribute(pytype):
                 return cls.complex.value
@@ -237,13 +234,6 @@ class Attribute(ComplexAttribute):
         )
 
         return annotation, field
-
-    def get_attribute(self, attribute_name: str) -> Optional["Attribute"]:
-        """Find an attribute by its name."""
-        for sub_attribute in self.sub_attributes or []:
-            if sub_attribute.name == attribute_name:
-                return sub_attribute
-        return None
 
     def __getitem__(self, name):
         """Find an attribute by its name."""
