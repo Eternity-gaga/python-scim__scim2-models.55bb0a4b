@@ -12,11 +12,12 @@ from .message import Message
 
 
 class PatchOperation(ComplexAttribute):
-    class Op(str, Enum):
-        replace_ = "replace"
-        remove = "remove"
-        add = "add"
 
+
+    class Op(str, Enum):
+        replace_ = 'replace'
+        remove = 'remove'
+        add = 'add'
     op: Optional[Optional[Op]] = None
     """Each PATCH operation object MUST have exactly one "op" member, whose
     value indicates the operation to perform and MAY be one of "add", "remove",
@@ -27,14 +28,12 @@ class PatchOperation(ComplexAttribute):
         For the sake of compatibility with Microsoft Entra,
         despite :rfc:`RFC7644 §3.5.2 <7644#section-3.5.2>`, op is case-insensitive.
     """
-
     path: Optional[str] = None
     """The "path" attribute value is a String containing an attribute path
     describing the target of the operation."""
-
     value: Optional[Any] = None
 
-    @field_validator("op", mode="before")
+    @field_validator('op', mode='before')
     @classmethod
     def normalize_op(cls, v):
         """Ignorecase for op.
@@ -46,8 +45,16 @@ class PatchOperation(ComplexAttribute):
         in particular PATCH op operation values, as defined in section 3.5.2.
         Microsoft Entra ID emits the values of op as Add, Replace, and Remove.
         """
-        if isinstance(v, str):
-            return v.lower()
+        if v is None:
+            return None
+            
+        if isinstance(v, cls.Op):
+            return v
+            
+        v_lower = str(v).lower()
+        for op in cls.Op:
+            if v_lower == op.value.lower():
+                return op
         return v
 
 
