@@ -208,8 +208,6 @@ class Attribute(ComplexAttribute):
 
     def to_python(self) -> Optional[tuple[Any, Field]]:
         """Build tuple suited to be passed to pydantic 'create_model'."""
-        if not self.name:
-            return None
 
         attr_type = self.type.to_python(self.multi_valued, self.reference_types)
 
