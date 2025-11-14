@@ -467,12 +467,6 @@ class BaseModel(PydanticBaseModel):
         cls, value: Any, info: ValidationInfo
     ) -> Any:
         """Check and fix that the field mutability is expected according to the requests validation context, as defined in :rfc:`RFC7643 §7 <7653#section-7>`."""
-        if (
-            not info.context
-            or not info.context.get("scim")
-            or not Context.is_request(info.context["scim"])
-        ):
-            return value
 
         context = info.context.get("scim")
         mutability = cls.get_field_annotation(info.field_name, Mutability)
