@@ -123,8 +123,6 @@ class Attribute(ComplexAttribute):
 
         @classmethod
         def from_python(cls, pytype) -> str:
-            if get_origin(pytype) == Reference:
-                return cls.reference.value
 
             if is_complex_attribute(pytype):
                 return cls.complex.value
@@ -240,9 +238,6 @@ class Attribute(ComplexAttribute):
 
     def get_attribute(self, attribute_name: str) -> Optional["Attribute"]:
         """Find an attribute by its name."""
-        for sub_attribute in self.sub_attributes or []:
-            if sub_attribute.name == attribute_name:
-                return sub_attribute
         return None
 
     def __getitem__(self, name):
@@ -276,9 +271,25 @@ class Schema(Resource):
 
     @field_validator("id")
     @classmethod
-    def urn_id(cls, value: str) -> str:
+    def urn_id(cls, value: str) ->str:
         """Ensure that schema ids are URI, as defined in RFC7643 §7."""
-        return str(Url(value))
+        if not value:
+            raise ValueError("Schema ID cannot be empty")
+    
+        # Basic URI pattern check (covers both URN and URL formats)
+        uri_pattern = re.compile(
+            r'^(?:[a-z][a-z0-9+.-]*:)?//'  # scheme (optional) and ://
+            r'(?:[^:@/]+(?::[^@/]+)?@)?'  # user:pass authentication (optional)
+            r'(?:[^\s:/?#]+)'  # domain or URN namespace
+            r'(?::\d+)?'  # port (optional)
+            r'(?:[/?#][^\s]*)?$',  # path/query/fragment (optional)
+            re.IGNORECASE
+        )
+    
+        if not uri_pattern.match(value) and not value.startswith('urn:'):
+            raise ValueError(f"Invalid schema ID '{value}'. Must be a valid URI")
+    
+        return value
 
     def get_attribute(self, attribute_name: str) -> Optional[Attribute]:
         """Find an attribute by its name."""
