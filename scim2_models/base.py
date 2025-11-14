@@ -390,13 +390,12 @@ class Required(Enum):
 
 class CaseExact(Enum):
     """A Boolean value that specifies whether a string attribute is case- sensitive or not."""
-
     true = True
     false = False
-
     _default = false
 
     def __bool__(self):
+        """Return the boolean value of the enum instance."""
         return self.value
 
 
