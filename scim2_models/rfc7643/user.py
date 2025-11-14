@@ -144,36 +144,28 @@ class Photo(MultiValuedComplexAttribute):
 
 class Address(MultiValuedComplexAttribute):
     class Type(str, Enum):
-        work = "work"
-        home = "home"
-        other = "other"
-
+        work = 'work'
+        home = 'home'
+        other = 'other'
     formatted: Optional[str] = None
     """The full mailing address, formatted for display or use with a mailing
     label."""
-
     street_address: Optional[str] = None
     """The full street address component, which may include house number,
     street name, P.O.
 
     box, and multi-line extended street address information.
     """
-
     locality: Optional[str] = None
     """The city or locality component."""
-
     region: Optional[str] = None
     """The state or region component."""
-
     postal_code: Optional[str] = None
     """The zip code or postal code component."""
-
     country: Optional[str] = None
     """The country name component."""
-
-    type: Optional[Type] = Field(None, examples=["work", "home", "other"])
+    type: Optional[Type] = Field(None, examples=['work', 'home', 'other'])
     """A label indicating the attribute's function, e.g., 'work' or 'home'."""
-
     primary: Optional[bool] = None
     """A Boolean value indicating the 'primary' or preferred attribute value
     for this attribute, e.g., the preferred photo or thumbnail."""
