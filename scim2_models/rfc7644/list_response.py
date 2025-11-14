@@ -43,14 +43,6 @@ class ListResponseMetaclass(BaseModelType):
                 if isinstance(payload, dict)
                 else payload.schemas
             )
-
-            resource_types_schemas = [
-                resource_type.model_fields["schemas"].default[0]
-                for resource_type in resource_types
-            ]
-            common_schemas = [
-                schema for schema in payload_schemas if schema in resource_types_schemas
-            ]
             return common_schemas[0] if common_schemas else None
 
         discriminator = Discriminator(get_schema_from_payload)
@@ -66,16 +58,16 @@ class ListResponseMetaclass(BaseModelType):
         return Annotated[union, discriminator]
 
     def __new__(cls, name, bases, attrs, **kwargs):
-        if kwargs.get("__pydantic_generic_metadata__") and kwargs[
-            "__pydantic_generic_metadata__"
-        ].get("args"):
-            tagged_union = cls.tagged_resource_union(
-                kwargs["__pydantic_generic_metadata__"]["args"][0]
-            )
-            kwargs["__pydantic_generic_metadata__"]["args"] = (tagged_union,)
-
-        klass = super().__new__(cls, name, bases, attrs, **kwargs)
-        return klass
+        """TODO: Implement this function"""
+        if "resources" in attrs.get("__annotations__", {}):
+            resources_type = attrs["__annotations__"]["resources"]
+            if get_origin(resources_type) is list:
+                resource_union = get_args(resources_type)[0]
+                attrs["__annotations__"]["resources"] = list[
+                    cls.tagged_resource_union(resource_union)
+                ]
+    
+        return super().__new__(cls, name, bases, attrs, **kwargs)
 
 
 class ListResponse(Message, Generic[AnyResource], metaclass=ListResponseMetaclass):
