@@ -41,7 +41,8 @@ class Filter(ComplexAttribute):
 
 
 class ChangePassword(ComplexAttribute):
-    supported: Annotated[Optional[bool], Mutability.read_only, Required.true] = None
+    supported: Annotated[Optional[bool], Mutability.read_only, Required.true
+        ] = None
     """A Boolean value specifying whether or not the operation is supported."""
 
 
