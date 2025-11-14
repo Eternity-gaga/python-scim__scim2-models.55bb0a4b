@@ -36,8 +36,8 @@ class SearchRequest(Message):
     returned responses."""
 
     class SortOrder(str, Enum):
-        ascending = "ascending"
-        descending = "descending"
+        ascending = 'ascending'
+        descending = 'descending'
 
     sort_order: Optional[SortOrder] = None
     """A string indicating the order in which the "sortBy" parameter is
