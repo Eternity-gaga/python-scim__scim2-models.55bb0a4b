@@ -124,8 +124,8 @@ class Im(MultiValuedComplexAttribute):
 
 class Photo(MultiValuedComplexAttribute):
     class Type(str, Enum):
-        photo = "photo"
-        thumbnail = "thumbnail"
+        photo = 'photo'
+        thumbnail = 'thumbnail'
 
     value: Annotated[Optional[Reference[ExternalReference]], CaseExact.true] = None
     """URL of a photo of the User."""
