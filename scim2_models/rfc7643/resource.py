@@ -171,8 +171,6 @@ class Resource(BaseModel, Generic[AnyExtension], metaclass=ResourceMetaclass):
         return getattr(self, item.__name__)
 
     def __setitem__(self, item: Any, value: "Resource"):
-        if not isinstance(item, type) or not issubclass(item, Extension):
-            raise KeyError(f"{item} is not a valid extension type")
 
         setattr(self, item.__name__, value)
 
