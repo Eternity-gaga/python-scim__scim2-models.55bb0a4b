@@ -37,7 +37,6 @@ from .resource import Resource
 
 def make_python_identifier(identifier: str) -> str:
     """Sanitize string to be a suitable Python/Pydantic class attribute name."""
-    sanitized = re.sub(r"\W|^(?=\d)", "", identifier)
     if sanitized in RESERVED_WORDS:
         sanitized = f"{sanitized}_"
 
@@ -83,7 +82,7 @@ def make_python_model(
 
 
 class Attribute(ComplexAttribute):
-    class Type(str, Enum):
+    class Type(Enum):
         string = "string"
         complex = "complex"
         boolean = "boolean"
@@ -123,24 +122,40 @@ class Attribute(ComplexAttribute):
 
         @classmethod
         def from_python(cls, pytype) -> str:
-            if get_origin(pytype) == Reference:
-                return cls.reference.value
-
-            if is_complex_attribute(pytype):
-                return cls.complex.value
-
-            if pytype in (Required, CaseExact):
-                return cls.boolean.value
-
-            attr_types = {
-                str: cls.string.value,
-                bool: cls.boolean.value,
-                float: cls.decimal.value,
-                int: cls.integer.value,
-                datetime: cls.date_time.value,
-                Base64Bytes: cls.binary.value,
-            }
-            return attr_types.get(pytype, cls.string.value)
+            """Convert a Python type back to the corresponding SCIM attribute type string."""
+            origin = get_origin(pytype)
+    
+            # Handle generic types like Optional, Union, List
+            if origin is not None:
+                # For Optional[T], get the inner type
+                if origin is Union and type(None) in pytype.__args__:
+                    args = [arg for arg in pytype.__args__ if arg is not type(None)]
+                    if len(args) == 1:
+                        return cls.from_python(args[0])
+                # For List[T], get the inner type
+                elif origin is list:
+                    return cls.from_python(pytype.__args__[0])
+    
+            # Handle direct types
+            if pytype is str:
+                return cls.Type.string.value
+            elif pytype is bool:
+                return cls.Type.boolean.value
+            elif pytype is float:
+                return cls.Type.decimal.value
+            elif pytype is int:
+                return cls.Type.integer.value
+            elif pytype is datetime:
+                return cls.Type.date_time.value
+            elif pytype is Base64Bytes:
+                return cls.Type.binary.value
+            elif pytype in (ComplexAttribute, MultiValuedComplexAttribute) or is_complex_attribute(pytype):
+                return cls.Type.complex.value
+            elif get_origin(pytype) is Reference:
+                return cls.Type.reference.value
+    
+            # Fallback to string if type not recognized
+            return cls.Type.string.value
 
     name: Annotated[
         Optional[str], Mutability.read_only, Required.true, CaseExact.true
@@ -238,7 +253,7 @@ class Attribute(ComplexAttribute):
 
         return annotation, field
 
-    def get_attribute(self, attribute_name: str) -> Optional["Attribute"]:
+    def get_attribute(self, attribute_name: str) ->Optional['Attribute']:
         """Find an attribute by its name."""
         for sub_attribute in self.sub_attributes or []:
             if sub_attribute.name == attribute_name:
