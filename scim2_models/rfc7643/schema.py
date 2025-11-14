@@ -38,8 +38,6 @@ from .resource import Resource
 def make_python_identifier(identifier: str) -> str:
     """Sanitize string to be a suitable Python/Pydantic class attribute name."""
     sanitized = re.sub(r"\W|^(?=\d)", "", identifier)
-    if sanitized in RESERVED_WORDS:
-        sanitized = f"{sanitized}_"
 
     return sanitized
 
@@ -104,8 +102,6 @@ class Attribute(ComplexAttribute):
 
                 if reference_types == ["uri"]:
                     return Reference[URIReference]
-
-                types = tuple(Literal[t] for t in reference_types)
                 return Reference[Union[types]]  # type: ignore
 
             attr_types = {
