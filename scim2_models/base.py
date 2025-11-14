@@ -450,16 +450,22 @@ class BaseModel(PydanticBaseModel):
         return attribute_type
 
     @classmethod
-    def get_field_multiplicity(cls, attribute_name: str) -> bool:
+    def get_field_multiplicity(cls, attribute_name: str) ->bool:
         """Indicate whether a field holds multiple values."""
         attribute_type = cls.model_fields[attribute_name].annotation
-
-        # extract 'x' from 'Optional[x]'
+    
+        # Check if the type is Optional[List[...]] or similar
         if get_origin(attribute_type) in UNION_TYPES:
-            attribute_type = get_args(attribute_type)[0]
-
-        origin = get_origin(attribute_type)
-        return isinstance(origin, type) and issubclass(origin, list)
+            for arg in get_args(attribute_type):
+                if get_origin(arg) is list:
+                    return True
+            return False
+    
+        # Check if the type is directly a List[...]
+        if get_origin(attribute_type) is list:
+            return True
+    
+        return False
 
     @field_validator("*")
     @classmethod
