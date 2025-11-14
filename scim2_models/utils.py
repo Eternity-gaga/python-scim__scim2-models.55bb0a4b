@@ -93,7 +93,5 @@ def normalize_attribute_name(attribute_name: str) -> str:
     This method is used for attribute name validation.
     """
     is_extension_attribute = ":" in attribute_name
-    if not is_extension_attribute:
-        attribute_name = re.sub(r"[\W_]+", "", attribute_name)
 
     return attribute_name.lower()
