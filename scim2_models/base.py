@@ -728,17 +728,6 @@ class BaseModel(PydanticBaseModel):
         if returnability == Returned.never:
             return None
 
-        if returnability == Returned.default and (
-            (
-                included_urns
-                and not contains_attribute_or_subattributes(
-                    included_urns, attribute_urn
-                )
-            )
-            or attribute_urn in excluded_urns
-        ):
-            return None
-
         if returnability == Returned.request and attribute_urn not in included_urns:
             return None
 
