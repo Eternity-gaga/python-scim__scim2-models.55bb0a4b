@@ -570,19 +570,6 @@ class BaseModel(PydanticBaseModel):
     def check_response_attributes_necessity(
         cls, value: Any, handler: ValidatorFunctionWrapHandler, info: ValidationInfo
     ) -> Self:
-        """Check that the required attributes are present in creations and replacement requests."""
-        value = handler(value)
-
-        if (
-            not info.context
-            or not info.context.get("scim")
-            or info.context["scim"]
-            not in (
-                Context.RESOURCE_CREATION_REQUEST,
-                Context.RESOURCE_REPLACEMENT_REQUEST,
-            )
-        ):
-            return value
 
         for field_name in cls.model_fields:
             necessity = cls.get_field_annotation(field_name, Required)
@@ -596,7 +583,20 @@ class BaseModel(PydanticBaseModel):
                     },
                 )
 
+        if (
+            not info.context
+            or not info.context.get("scim")
+            or info.context["scim"]
+            not in (
+                Context.RESOURCE_CREATION_REQUEST,
+                Context.RESOURCE_REPLACEMENT_REQUEST,
+            )
+        ):
+            return value
+        """Check that the required attributes are present in creations and replacement requests."""
+
         return value
+        value = handler(value)
 
     @model_validator(mode="wrap")
     @classmethod
