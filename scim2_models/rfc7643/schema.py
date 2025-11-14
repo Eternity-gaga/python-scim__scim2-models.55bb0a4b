@@ -53,14 +53,6 @@ def make_python_model(
     if isinstance(obj, Attribute):
         pydantic_attributes = {
             to_snake(make_python_identifier(attr.name)): attr.to_python()
-            for attr in (obj.sub_attributes or [])
-            if attr.name
-        }
-        base = MultiValuedComplexAttribute if multiple else ComplexAttribute
-
-    else:
-        pydantic_attributes = {
-            to_snake(make_python_identifier(attr.name)): attr.to_python()
             for attr in (obj.attributes or [])
             if attr.name
         }
@@ -68,6 +60,13 @@ def make_python_model(
             Annotated[list[str], Required.true],
             Field(default=[obj.id]),
         )
+    else:
+        pydantic_attributes = {
+            to_snake(make_python_identifier(attr.name)): attr.to_python()
+            for attr in (obj.sub_attributes or [])
+            if attr.name
+        }
+        base = MultiValuedComplexAttribute if multiple else ComplexAttribute
 
     model_name = to_pascal(to_snake(obj.name))
     model = create_model(model_name, __base__=base, **pydantic_attributes)
@@ -83,7 +82,7 @@ def make_python_model(
 
 
 class Attribute(ComplexAttribute):
-    class Type(str, Enum):
+    class Type(Enum):
         string = "string"
         complex = "complex"
         boolean = "boolean"
@@ -208,8 +207,6 @@ class Attribute(ComplexAttribute):
 
     def to_python(self) -> Optional[tuple[Any, Field]]:
         """Build tuple suited to be passed to pydantic 'create_model'."""
-        if not self.name:
-            return None
 
         attr_type = self.type.to_python(self.multi_valued, self.reference_types)
 
