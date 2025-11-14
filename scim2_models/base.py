@@ -168,14 +168,12 @@ class Context(Enum):
     the server can then validate it with
     :code:`resource.model_validate(Context.RESOURCE_CREATION_REQUEST)`.
     """
-
     DEFAULT = auto()
     """The default context.
 
     All fields are accepted during validation, and all fields are
     serialized during a dump.
     """
-
     RESOURCE_CREATION_REQUEST = auto()
     """The resource creation request context.
 
@@ -187,7 +185,6 @@ class Context(Enum):
         - when finding attributes annotated with :attr:`~scim2_models.Mutability.read_only`,
         - when attributes annotated with :attr:`Required.true <scim2_models.Required.true>` are missing on null.
     """
-
     RESOURCE_CREATION_RESPONSE = auto()
     """The resource creation response context.
 
@@ -202,7 +199,6 @@ class Context(Enum):
         - dump attributes annotated with :attr:`~scim2_models.Returned.default` unless they are explicitly excluded;
         - not dump attributes annotated with :attr:`~scim2_models.Returned.request` unless they are explicitly included.
     """
-
     RESOURCE_QUERY_REQUEST = auto()
     """The resource query request context.
 
@@ -212,7 +208,6 @@ class Context(Enum):
     - When used for serialization, it will not dump attributes annotated with :attr:`~scim2_models.Mutability.write_only`.
     - When used for validation, it will raise a :class:`~pydantic.ValidationError` when finding attributes annotated with :attr:`~scim2_models.Mutability.write_only`.
     """
-
     RESOURCE_QUERY_RESPONSE = auto()
     """The resource query response context.
 
@@ -226,7 +221,6 @@ class Context(Enum):
         - dump attributes annotated with :attr:`~scim2_models.Returned.default` unless they are explicitly excluded;
         - not dump attributes annotated with :attr:`~scim2_models.Returned.request` unless they are explicitly included.
     """
-
     RESOURCE_REPLACEMENT_REQUEST = auto()
     """The resource replacement request context.
 
@@ -238,7 +232,6 @@ class Context(Enum):
         - when finding attributes annotated with :attr:`~scim2_models.Mutability.immutable` different than :paramref:`~scim2_models.BaseModel.model_validate.original`:
         - when attributes annotated with :attr:`Required.true <scim2_models.Required.true>` are missing on null.
     """
-
     RESOURCE_REPLACEMENT_RESPONSE = auto()
     """The resource replacement response context.
 
@@ -253,7 +246,6 @@ class Context(Enum):
         - dump attributes annotated with :attr:`~scim2_models.Returned.default` unless they are explicitly excluded;
         - not dump attributes annotated with :attr:`~scim2_models.Returned.request` unless they are explicitly included.
     """
-
     SEARCH_REQUEST = auto()
     """The search request context.
 
@@ -263,7 +255,6 @@ class Context(Enum):
     - When used for serialization, it will not dump attributes annotated with :attr:`~scim2_models.Mutability.write_only`.
     - When used for validation, it will raise a :class:`~pydantic.ValidationError` when finding attributes annotated with :attr:`~scim2_models.Mutability.write_only`.
     """
-
     SEARCH_RESPONSE = auto()
     """The resource query response context.
 
@@ -279,22 +270,24 @@ class Context(Enum):
     """
 
     @classmethod
-    def is_request(cls, ctx: "Context") -> bool:
-        return ctx in (
+    def is_request(cls, ctx: 'Context') -> bool:
+        """Return True if the context is a request context."""
+        return ctx in {
             cls.RESOURCE_CREATION_REQUEST,
             cls.RESOURCE_QUERY_REQUEST,
             cls.RESOURCE_REPLACEMENT_REQUEST,
             cls.SEARCH_REQUEST,
-        )
+        }
 
     @classmethod
-    def is_response(cls, ctx: "Context") -> bool:
-        return ctx in (
+    def is_response(cls, ctx: 'Context') -> bool:
+        """Return True if the context is a response context."""
+        return ctx in {
             cls.RESOURCE_CREATION_RESPONSE,
             cls.RESOURCE_QUERY_RESPONSE,
             cls.RESOURCE_REPLACEMENT_RESPONSE,
             cls.SEARCH_RESPONSE,
-        )
+        }
 
 
 class Mutability(str, Enum):
