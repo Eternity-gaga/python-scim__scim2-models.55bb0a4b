@@ -288,7 +288,15 @@ class Context(Enum):
         )
 
     @classmethod
-    def is_response(cls, ctx: "Context") -> bool:
+    def is_response(cls, ctx: 'Context') ->bool:
+        """Check if the context is a response context.
+    
+        Returns True if the context is one of:
+        - RESOURCE_CREATION_RESPONSE
+        - RESOURCE_QUERY_RESPONSE
+        - RESOURCE_REPLACEMENT_RESPONSE 
+        - SEARCH_RESPONSE
+        """
         return ctx in (
             cls.RESOURCE_CREATION_RESPONSE,
             cls.RESOURCE_QUERY_RESPONSE,
