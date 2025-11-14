@@ -303,13 +303,21 @@ def get_reference_types(type) -> list[str]:
     types = get_args(first_arg) if get_origin(first_arg) == Union else [first_arg]
 
     def serialize_ref_type(ref_type):
-        if ref_type == URIReference:
+        """Convert a Python reference type into its SCIM string representation.
+    
+        Args:
+            ref_type: The Python type to be serialized (e.g., URIReference, Resource, Extension)
+        
+        Returns:
+            str: The SCIM-compatible string representation of the reference type
+        """
+        if ref_type is URIReference:
             return "uri"
-
-        elif ref_type == ExternalReference:
-            return "external"
-
-        return get_args(ref_type)[0]
+        if isinstance(ref_type, type) and issubclass(ref_type, Resource):
+            return ref_type.model_fields["schemas"].default[0]
+        if isinstance(ref_type, type) and issubclass(ref_type, Extension):
+            return ref_type.model_fields["schemas"].default[0]
+        return str(ref_type)
 
     return list(map(serialize_ref_type, types))
 
