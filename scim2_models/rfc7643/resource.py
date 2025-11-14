@@ -119,17 +119,6 @@ class ResourceMetaclass(BaseModelType):
                 if get_origin(extensions) == Union
                 else [extensions]
             )
-            for extension in extensions:
-                schema = extension.model_fields["schemas"].default[0]
-                attrs.setdefault("__annotations__", {})[extension.__name__] = Annotated[
-                    Optional[extension],
-                    WrapSerializer(extension_serializer),
-                ]
-                attrs[extension.__name__] = Field(
-                    None,
-                    serialization_alias=schema,
-                    validation_alias=normalize_attribute_name(schema),
-                )
 
         klass = super().__new__(cls, name, bases, attrs, **kwargs)
         return klass
