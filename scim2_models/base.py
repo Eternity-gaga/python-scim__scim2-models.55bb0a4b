@@ -571,7 +571,6 @@ class BaseModel(PydanticBaseModel):
         cls, value: Any, handler: ValidatorFunctionWrapHandler, info: ValidationInfo
     ) -> Self:
         """Check that the required attributes are present in creations and replacement requests."""
-        value = handler(value)
 
         if (
             not info.context
