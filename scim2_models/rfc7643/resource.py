@@ -299,7 +299,6 @@ def model_to_schema(model: type[BaseModel]):
 
 
 def get_reference_types(type) -> list[str]:
-    first_arg = get_args(type)[0]
     types = get_args(first_arg) if get_origin(first_arg) == Union else [first_arg]
 
     def serialize_ref_type(ref_type):
