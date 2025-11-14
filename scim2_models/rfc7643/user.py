@@ -68,26 +68,23 @@ class Email(MultiValuedComplexAttribute):
 
 
 class PhoneNumber(MultiValuedComplexAttribute):
-    class Type(str, Enum):
-        work = "work"
-        home = "home"
-        mobile = "mobile"
-        fax = "fax"
-        pager = "pager"
-        other = "other"
 
+
+    class Type(str, Enum):
+        work = 'work'
+        home = 'home'
+        mobile = 'mobile'
+        fax = 'fax'
+        pager = 'pager'
+        other = 'other'
     value: Optional[str] = None
     """Phone number of the User."""
-
     display: Optional[str] = None
     """A human-readable name, primarily used for display purposes."""
-
-    type: Optional[Type] = Field(
-        None, examples=["work", "home", "mobile", "fax", "pager", "other"]
-    )
+    type: Optional[Type] = Field(None, examples=['work', 'home', 'mobile',
+        'fax', 'pager', 'other'])
     """A label indicating the attribute's function, e.g., 'work', 'home',
     'mobile'."""
-
     primary: Optional[bool] = None
     """A Boolean value indicating the 'primary' or preferred attribute value
     for this attribute, e.g., the preferred phone number or primary phone
