@@ -298,20 +298,13 @@ def model_to_schema(model: type[BaseModel]):
     return schema
 
 
-def get_reference_types(type) -> list[str]:
-    first_arg = get_args(type)[0]
-    types = get_args(first_arg) if get_origin(first_arg) == Union else [first_arg]
-
-    def serialize_ref_type(ref_type):
-        if ref_type == URIReference:
-            return "uri"
-
-        elif ref_type == ExternalReference:
-            return "external"
-
-        return get_args(ref_type)[0]
-
-    return list(map(serialize_ref_type, types))
+def get_reference_types(type) ->list[str]:
+    """Return the reference types for the given type if it's a reference type."""
+    if isinstance(type, type) and issubclass(type, URIReference):
+        return ["uri"]
+    if isinstance(type, type) and issubclass(type, ExternalReference):
+        return ["external"]
+    return []
 
 
 def model_attribute_to_attribute(model, attribute_name):
