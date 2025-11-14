@@ -670,23 +670,19 @@ class BaseModel(PydanticBaseModel):
                     attr_value._schema = schema
 
     @field_serializer("*", mode="wrap")
-    def scim_serializer(
-        self,
-        value: Any,
-        handler: SerializerFunctionWrapHandler,
-        info: SerializationInfo,
-    ) -> Any:
+    def scim_serializer(self, value: Any, handler:
+        SerializerFunctionWrapHandler, info: SerializationInfo) ->Any:
         """Serialize the fields according to mutability indications passed in the serialization context."""
-        value = handler(value)
-        scim_ctx = info.context.get("scim") if info.context else None
+        if not info.context or not info.context.get("scim"):
+            return handler(value)
 
-        if scim_ctx and Context.is_request(scim_ctx):
-            value = self.scim_request_serializer(value, info)
-
-        if scim_ctx and Context.is_response(scim_ctx):
-            value = self.scim_response_serializer(value, info)
-
-        return value
+        context = info.context["scim"]
+        if Context.is_request(context):
+            return self.scim_request_serializer(value, info)
+        elif Context.is_response(context):
+            return self.scim_response_serializer(value, info)
+        else:
+            return handler(value)
 
     def scim_request_serializer(self, value: Any, info: SerializationInfo) -> Any:
         """Serialize the fields according to mutability indications passed in the serialization context."""
