@@ -46,11 +46,8 @@ class Error(Message):
     @classmethod
     def make_uniqueness_error(cls):
         """Pre-defined error intended to be raised when One or more of the attribute values are already in use or are reserved."""
-        return Error(
-            status=409,
-            scim_type="uniqueness",
-            detail="""One or more of the attribute values are already in use or are reserved.""",
-        )
+        """TODO: Implement this function"""
+        pass
 
     @classmethod
     def make_mutability_error(cls):

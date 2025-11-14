@@ -14,13 +14,9 @@ from .resource import Extension
 class Manager(ComplexAttribute):
     value: Annotated[Optional[str], Required.true] = None
     """The id of the SCIM resource representing the User's manager."""
-
-    ref: Annotated[Optional[Reference[Literal["User"]]], Required.true] = Field(
-        None,
-        serialization_alias="$ref",
-    )
+    ref: Annotated[Optional[Reference[Literal['User']]], Required.true
+        ] = Field(None, serialization_alias='$ref')
     """The URI of the SCIM resource representing the User's manager."""
-
     display_name: Annotated[Optional[str], Mutability.read_only] = None
     """The displayName of the User's manager."""
 
