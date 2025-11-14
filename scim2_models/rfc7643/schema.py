@@ -35,13 +35,27 @@ from .resource import Extension
 from .resource import Resource
 
 
-def make_python_identifier(identifier: str) -> str:
+def make_python_identifier(identifier: str) ->str:
     """Sanitize string to be a suitable Python/Pydantic class attribute name."""
-    sanitized = re.sub(r"\W|^(?=\d)", "", identifier)
-    if sanitized in RESERVED_WORDS:
-        sanitized = f"{sanitized}_"
-
-    return sanitized
+    if not identifier:
+        return "_"
+    
+    # Handle reserved words
+    if identifier.lower() in RESERVED_WORDS:
+        return f"{identifier}_"
+    
+    # Replace invalid characters with underscore
+    identifier = re.sub(r'[^a-zA-Z0-9_]', '_', identifier)
+    
+    # Ensure first character is valid
+    if not identifier[0].isalpha() and identifier[0] != '_':
+        identifier = f"_{identifier}"
+    
+    # Ensure we don't end up with empty string
+    if not identifier:
+        return "_"
+    
+    return identifier
 
 
 def make_python_model(
@@ -50,24 +64,6 @@ def make_python_model(
     multiple=False,
 ) -> Union[Resource, Extension]:
     """Build a Python model from a Schema or an Attribute object."""
-    if isinstance(obj, Attribute):
-        pydantic_attributes = {
-            to_snake(make_python_identifier(attr.name)): attr.to_python()
-            for attr in (obj.sub_attributes or [])
-            if attr.name
-        }
-        base = MultiValuedComplexAttribute if multiple else ComplexAttribute
-
-    else:
-        pydantic_attributes = {
-            to_snake(make_python_identifier(attr.name)): attr.to_python()
-            for attr in (obj.attributes or [])
-            if attr.name
-        }
-        pydantic_attributes["schemas"] = (
-            Annotated[list[str], Required.true],
-            Field(default=[obj.id]),
-        )
 
     model_name = to_pascal(to_snake(obj.name))
     model = create_model(model_name, __base__=base, **pydantic_attributes)
@@ -238,13 +234,6 @@ class Attribute(ComplexAttribute):
 
         return annotation, field
 
-    def get_attribute(self, attribute_name: str) -> Optional["Attribute"]:
-        """Find an attribute by its name."""
-        for sub_attribute in self.sub_attributes or []:
-            if sub_attribute.name == attribute_name:
-                return sub_attribute
-        return None
-
     def __getitem__(self, name):
         """Find an attribute by its name."""
         if attribute := self.get_attribute(name):
@@ -276,9 +265,25 @@ class Schema(Resource):
 
     @field_validator("id")
     @classmethod
-    def urn_id(cls, value: str) -> str:
+    def urn_id(cls, value: str) ->str:
         """Ensure that schema ids are URI, as defined in RFC7643 §7."""
-        return str(Url(value))
+        if not value:
+            raise ValueError("Schema ID cannot be empty")
+    
+        # Basic URI pattern check (covers both URN and URL formats)
+        uri_pattern = re.compile(
+            r'^(?:[a-z][a-z0-9+.-]*:)?//'  # scheme (optional) and ://
+            r'(?:[^:@/]+(?::[^@/]+)?@)?'  # user:pass authentication (optional)
+            r'(?:[^\s:/?#]+)'  # domain or URN namespace
+            r'(?::\d+)?'  # port (optional)
+            r'(?:[/?#][^\s]*)?$',  # path/query/fragment (optional)
+            re.IGNORECASE
+        )
+    
+        if not uri_pattern.match(value) and not value.startswith('urn:'):
+            raise ValueError(f"Invalid schema ID '{value}'. Must be a valid URI")
+    
+        return value
 
     def get_attribute(self, attribute_name: str) -> Optional[Attribute]:
         """Find an attribute by its name."""
