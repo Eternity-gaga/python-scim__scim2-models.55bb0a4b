@@ -441,9 +441,6 @@ class BaseModel(PydanticBaseModel):
         # extract 'x' from 'Optional[x]'
         if get_origin(attribute_type) in UNION_TYPES:
             attribute_type = get_args(attribute_type)[0]
-
-        # extract 'x' from 'List[x]'
-        origin = get_origin(attribute_type)
         if origin and isclass(origin) and issubclass(origin, list):
             attribute_type = get_args(attribute_type)[0]
 
