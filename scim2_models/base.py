@@ -415,19 +415,26 @@ class BaseModel(PydanticBaseModel):
     )
 
     @classmethod
-    def get_field_annotation(cls, field_name: str, annotation_type: type) -> Any:
+    def get_field_annotation(cls, field_name: str, annotation_type: type) ->Any:
         """Return the annotation of type 'annotation_type' of the field 'field_name'."""
-        field_metadata = cls.model_fields[field_name].metadata
-
-        default_value = getattr(annotation_type, "_default", None)
-
-        def annotation_type_filter(item):
-            return isinstance(item, annotation_type)
-
-        field_annotation = next(
-            filter(annotation_type_filter, field_metadata), default_value
-        )
-        return field_annotation
+        field = cls.model_fields[field_name]
+    
+        # Check if the field has metadata (annotations)
+        if field.metadata:
+            for metadata in field.metadata:
+                # Check if the metadata is an instance of the requested annotation type
+                if isinstance(metadata, annotation_type):
+                    return metadata
+    
+        # If no matching annotation found, return the default value for the annotation type
+        if hasattr(annotation_type, "_default"):
+            return annotation_type._default
+    
+        # For Required and CaseExact which are Enums with _default
+        if hasattr(annotation_type, "__members__") and "_default" in annotation_type.__members__:
+            return annotation_type._default
+    
+        return None
 
     @classmethod
     def get_field_root_type(cls, attribute_name: str) -> Optional[type]:
