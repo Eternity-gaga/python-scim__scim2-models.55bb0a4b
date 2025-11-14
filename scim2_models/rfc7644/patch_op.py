@@ -13,9 +13,9 @@ from .message import Message
 
 class PatchOperation(ComplexAttribute):
     class Op(str, Enum):
-        replace_ = "replace"
-        remove = "remove"
-        add = "add"
+        replace_ = 'replace'
+        remove = 'remove'
+        add = 'add'
 
     op: Optional[Optional[Op]] = None
     """Each PATCH operation object MUST have exactly one "op" member, whose

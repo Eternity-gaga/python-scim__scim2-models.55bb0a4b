@@ -43,14 +43,6 @@ class ListResponseMetaclass(BaseModelType):
                 if isinstance(payload, dict)
                 else payload.schemas
             )
-
-            resource_types_schemas = [
-                resource_type.model_fields["schemas"].default[0]
-                for resource_type in resource_types
-            ]
-            common_schemas = [
-                schema for schema in payload_schemas if schema in resource_types_schemas
-            ]
             return common_schemas[0] if common_schemas else None
 
         discriminator = Discriminator(get_schema_from_payload)
