@@ -378,13 +378,12 @@ class Required(Enum):
 
     Missing required attributes raise a :class:`~pydantic.ValidationError` on :attr:`~scim2_models.Context.RESOURCE_CREATION_REQUEST` and :attr:`~scim2_models.Context.RESOURCE_REPLACEMENT_REQUEST` validations.
     """
-
     true = True
     false = False
-
     _default = false
 
     def __bool__(self):
+        """Return the boolean value of the enum member."""
         return self.value
 
 
