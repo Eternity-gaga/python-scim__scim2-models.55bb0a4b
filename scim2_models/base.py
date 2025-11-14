@@ -658,8 +658,6 @@ class BaseModel(PydanticBaseModel):
                 getattr(self, "_schema", None)
                 or self.model_fields["schemas"].default[0]
             )
-
-            separator = ":" if isinstance(self, Resource) else "."
             schema = f"{main_schema}{separator}{field_name}"
 
             if attr_value := getattr(self, field_name):
