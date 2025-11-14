@@ -57,11 +57,11 @@ class ETag(ComplexAttribute):
 
 class AuthenticationScheme(ComplexAttribute):
     class Type(str, Enum):
-        oauth = "oauth"
-        oauth2 = "oauth2"
-        oauthbearertoken = "oauthbearertoken"
-        httpbasic = "httpbasic"
-        httpdigest = "httpdigest"
+        oauth = 'oauth'
+        oauth2 = 'oauth2'
+        oauthbearertoken = 'oauthbearertoken'
+        httpbasic = 'httpbasic'
+        httpdigest = 'httpdigest'
 
     type: Annotated[Optional[Type], Mutability.read_only, Required.true] = Field(
         None,
