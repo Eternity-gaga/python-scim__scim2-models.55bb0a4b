@@ -306,9 +306,6 @@ def get_reference_types(type) -> list[str]:
         if ref_type == URIReference:
             return "uri"
 
-        elif ref_type == ExternalReference:
-            return "external"
-
         return get_args(ref_type)[0]
 
     return list(map(serialize_ref_type, types))
