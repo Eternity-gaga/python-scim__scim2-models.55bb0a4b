@@ -691,7 +691,6 @@ class BaseModel(PydanticBaseModel):
     def scim_request_serializer(self, value: Any, info: SerializationInfo) -> Any:
         """Serialize the fields according to mutability indications passed in the serialization context."""
         mutability = self.get_field_annotation(info.field_name, Mutability)
-        scim_ctx = info.context.get("scim") if info.context else None
 
         if (
             scim_ctx
