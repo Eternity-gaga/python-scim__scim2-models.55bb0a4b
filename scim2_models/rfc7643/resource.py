@@ -257,13 +257,25 @@ def dedicated_attributes(model):
     """Return attributes that are not members of parent classes."""
 
     def compare_field_infos(fi1, fi2):
+        """Compare two field info objects to determine if they represent the same field.
+    
+        Args:
+            fi1: First field info object to compare
+            fi2: Second field info object to compare
+        
+        Returns:
+            bool: True if the field infos represent the same field, False otherwise
+        """
+        if fi2 is None:
+            return False
+    
+        # Compare the essential properties that would make them the same field
         return (
-            fi1
-            and fi2
-            and fi1.__slotnames__ == fi2.__slotnames__
-            and all(
-                getattr(fi1, attr) == getattr(fi2, attr) for attr in fi1.__slotnames__
-            )
+            fi1.annotation == fi2.annotation
+            and fi1.default == fi2.default
+            and fi1.description == fi2.description
+            and fi1.serialization_alias == fi2.serialization_alias
+            and fi1.validation_alias == fi2.validation_alias
         )
 
     parent_field_infos = {
