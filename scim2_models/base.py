@@ -526,9 +526,8 @@ class BaseModel(PydanticBaseModel):
 
     @model_validator(mode="wrap")
     @classmethod
-    def check_response_attributes_returnability(
-        cls, value: Any, handler: ValidatorFunctionWrapHandler, info: ValidationInfo
-    ) -> Self:
+    def check_response_attributes_returnability(cls, value: Any, handler:
+        ValidatorFunctionWrapHandler, info: ValidationInfo) ->Self:
         """Check that the fields returnability is expected according to the responses validation context, as defined in :rfc:`RFC7643 §7 <7653#section-7>`."""
         value = handler(value)
 
@@ -541,26 +540,20 @@ class BaseModel(PydanticBaseModel):
 
         for field_name in cls.model_fields:
             returnability = cls.get_field_annotation(field_name, Returned)
+            field_value = getattr(value, field_name)
 
-            if returnability == Returned.always and getattr(value, field_name) is None:
+            if returnability == Returned.never and field_value is not None:
                 raise PydanticCustomError(
-                    "returned_error",
-                    "Field '{field_name}' has returnability 'always' but value is missing or null",
-                    {
-                        "field_name": field_name,
-                    },
+                    "returnability_error",
+                    "Field '{field_name}' has returned setting 'never' but is present in the response",
+                    {"field_name": field_name},
                 )
 
-            if (
-                returnability == Returned.never
-                and getattr(value, field_name) is not None
-            ):
+            if returnability == Returned.always and field_value is None:
                 raise PydanticCustomError(
-                    "returned_error",
-                    "Field '{field_name}' has returnability 'never' but value is set",
-                    {
-                        "field_name": field_name,
-                    },
+                    "returnability_error",
+                    "Field '{field_name}' has returned setting 'always' but is missing or null in the response",
+                    {"field_name": field_name},
                 )
 
         return value
