@@ -67,7 +67,7 @@ class Error(Message):
         return Error(
             status=400,
             scim_type="invalidSyntax",
-            detail="""The request body message structure was invalid or did not conform to the request schema.""",
+            detail="The request body message structure was invalid or did not conform to the request schema.",
         )
 
     @classmethod
