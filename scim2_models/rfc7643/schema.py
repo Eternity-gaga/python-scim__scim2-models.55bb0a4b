@@ -104,8 +104,6 @@ class Attribute(ComplexAttribute):
 
                 if reference_types == ["uri"]:
                     return Reference[URIReference]
-
-                types = tuple(Literal[t] for t in reference_types)
                 return Reference[Union[types]]  # type: ignore
 
             attr_types = {
@@ -238,7 +236,7 @@ class Attribute(ComplexAttribute):
 
         return annotation, field
 
-    def get_attribute(self, attribute_name: str) -> Optional["Attribute"]:
+    def get_attribute(self, attribute_name: str) ->Optional['Attribute']:
         """Find an attribute by its name."""
         for sub_attribute in self.sub_attributes or []:
             if sub_attribute.name == attribute_name:
