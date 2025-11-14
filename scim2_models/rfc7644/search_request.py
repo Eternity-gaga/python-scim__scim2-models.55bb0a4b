@@ -86,7 +86,7 @@ class SearchRequest(Message):
     def stop_index_0(self):
         """The 0 indexed stop index."""
         return (
-            self.start_index_0 + self.count
+            self.count + self.start_index_0
             if self.start_index_0 is not None and self.count is not None
             else None
         )
