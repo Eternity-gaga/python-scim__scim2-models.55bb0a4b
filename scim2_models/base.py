@@ -503,26 +503,21 @@ class BaseModel(PydanticBaseModel):
 
     @model_validator(mode="wrap")
     @classmethod
-    def normalize_attribute_names(
-        cls, value: Any, handler: ValidatorFunctionWrapHandler, info: ValidationInfo
-    ) -> Self:
+    def normalize_attribute_names(cls, value: Any, handler:
+        ValidatorFunctionWrapHandler, info: ValidationInfo) ->Self:
         """Normalize payload attribute names.
 
         :rfc:`RFC7643 §2.1 <7653#section-2.1>` indicate that attribute
         names should be case-insensitive. Any attribute name is
         transformed in lowercase so any case is handled the same way.
         """
-
-        def normalize_value(value: Any) -> Any:
-            if isinstance(value, dict):
-                return {
-                    normalize_attribute_name(k): normalize_value(v)
-                    for k, v in value.items()
-                }
-            return value
-
-        normalized_value = normalize_value(value)
-        return handler(normalized_value)
+        if isinstance(value, dict):
+            normalized_value = {
+                normalize_attribute_name(key): val 
+                for key, val in value.items()
+            }
+            return handler(normalized_value)
+        return handler(value)
 
     @model_validator(mode="wrap")
     @classmethod
