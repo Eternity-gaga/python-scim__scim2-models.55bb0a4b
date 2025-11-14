@@ -647,27 +647,25 @@ class BaseModel(PydanticBaseModel):
 
         '_schema' will later be used by 'get_attribute_urn'.
         """
-        from scim2_models.rfc7643.resource import Resource
-
         for field_name in self.model_fields:
-            attr_type = self.get_field_root_type(field_name)
-            if not is_complex_attribute(attr_type):
+            field_value = getattr(self, field_name)
+            if field_value is None:
                 continue
 
-            main_schema = (
-                getattr(self, "_schema", None)
-                or self.model_fields["schemas"].default[0]
-            )
+            field_type = self.get_field_root_type(field_name)
+            if not is_complex_attribute(field_type):
+                continue
 
-            separator = ":" if isinstance(self, Resource) else "."
-            schema = f"{main_schema}{separator}{field_name}"
-
-            if attr_value := getattr(self, field_name):
-                if isinstance(attr_value, list):
-                    for item in attr_value:
-                        item._schema = schema
-                else:
-                    attr_value._schema = schema
+            parent_urn = self.get_attribute_urn(field_name)
+        
+            if isinstance(field_value, list):
+                for item in field_value:
+                    if item is not None:
+                        item._schema = parent_urn
+                        item.mark_with_schema()
+            else:
+                field_value._schema = parent_urn
+                field_value.mark_with_schema()
 
     @field_serializer("*", mode="wrap")
     def scim_serializer(
