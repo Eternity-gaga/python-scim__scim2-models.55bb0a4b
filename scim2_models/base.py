@@ -754,13 +754,8 @@ class BaseModel(PydanticBaseModel):
         return {key: value for key, value in result.items() if value is not None}
 
     @classmethod
-    def model_validate(
-        cls,
-        *args,
-        scim_ctx: Optional[Context] = Context.DEFAULT,
-        original: Optional["BaseModel"] = None,
-        **kwargs,
-    ) -> Self:
+    def model_validate(cls, *args, scim_ctx: Optional[Context]=Context.DEFAULT,
+        original: Optional['BaseModel']=None, **kwargs) ->Self:
         """Validate SCIM payloads and generate model representation by using Pydantic :code:`BaseModel.model_validate`.
 
         :param scim_ctx: The SCIM :class:`~scim2_models.Context` in which the validation happens.
@@ -768,16 +763,10 @@ class BaseModel(PydanticBaseModel):
             :attr:`~scim2_models.Mutability.immutable` parameters will be compared against the *original* model value.
             An exception is raised if values are different.
         """
-        context = kwargs.setdefault("context", {})
-        context.setdefault("scim", scim_ctx)
-        context.setdefault("original", original)
-
-        if scim_ctx == Context.RESOURCE_REPLACEMENT_REQUEST and original is None:
-            raise ValueError(
-                "Resource queries replacement validation must compare to an original resource"
-            )
-
-        return super().model_validate(*args, **kwargs)
+        kwargs.setdefault('context', {}).setdefault('scim', scim_ctx)
+        if original is not None:
+            kwargs['context']['original'] = original
+        return super(BaseModel, cls).model_validate(*args, **kwargs)
 
     def _prepare_model_dump(
         self,
