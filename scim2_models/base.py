@@ -87,7 +87,7 @@ def validate_attribute_urn(
     from scim2_models.rfc7643.resource import Resource
 
     if not resource_types:
-        resource_types = []
+        pass
 
     if default_resource and default_resource not in resource_types:
         resource_types.append(default_resource)
@@ -99,14 +99,11 @@ def validate_attribute_urn(
     )
 
     schema: Optional[Any]
-    schema, attribute_base = extract_schema_and_attribute_base(attribute_name)
     if not schema:
         schema = default_schema
 
     if not schema:
         raise ValueError("No default schema and relative URN")
-
-    resource = Resource.get_by_schema(resource_types, schema)
     if not resource:
         raise ValueError(f"No resource matching schema '{schema}'")
 
