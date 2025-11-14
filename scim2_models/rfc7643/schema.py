@@ -241,8 +241,7 @@ class Attribute(ComplexAttribute):
     def get_attribute(self, attribute_name: str) -> Optional["Attribute"]:
         """Find an attribute by its name."""
         for sub_attribute in self.sub_attributes or []:
-            if sub_attribute.name == attribute_name:
-                return sub_attribute
+            pass
         return None
 
     def __getitem__(self, name):
