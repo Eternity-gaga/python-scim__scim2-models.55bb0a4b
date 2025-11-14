@@ -44,42 +44,42 @@ def make_python_identifier(identifier: str) -> str:
     return sanitized
 
 
-def make_python_model(
-    obj: Union["Schema", "Attribute"],
-    base: Optional[type[BaseModel]] = None,
-    multiple=False,
-) -> Union[Resource, Extension]:
+def make_python_model(obj: Union['Schema', 'Attribute'], base: Optional[
+    type[BaseModel]]=None, multiple=False) ->Union[Resource, Extension]:
     """Build a Python model from a Schema or an Attribute object."""
-    if isinstance(obj, Attribute):
-        pydantic_attributes = {
-            to_snake(make_python_identifier(attr.name)): attr.to_python()
-            for attr in (obj.sub_attributes or [])
-            if attr.name
-        }
-        base = MultiValuedComplexAttribute if multiple else ComplexAttribute
-
-    else:
-        pydantic_attributes = {
-            to_snake(make_python_identifier(attr.name)): attr.to_python()
-            for attr in (obj.attributes or [])
-            if attr.name
-        }
-        pydantic_attributes["schemas"] = (
-            Annotated[list[str], Required.true],
-            Field(default=[obj.id]),
+    if isinstance(obj, Schema):
+        model_name = to_pascal(obj.name or "AnonymousSchema")
+        fields = {}
+        
+        for attribute in obj.attributes or []:
+            if python_attr := attribute.to_python():
+                field_name = make_python_identifier(to_snake(attribute.name))
+                fields[field_name] = python_attr
+        
+        return create_model(
+            model_name,
+            __base__=base or Resource,
+            **fields
         )
-
-    model_name = to_pascal(to_snake(obj.name))
-    model = create_model(model_name, __base__=base, **pydantic_attributes)
-
-    # Set the ComplexType class as a member of the model
-    # e.g. make Member an attribute of Group
-    for attr_name in model.model_fields:
-        attr_type = model.get_field_root_type(attr_name)
-        if is_complex_attribute(attr_type):
-            setattr(model, attr_type.__name__, attr_type)
-
-    return model
+    
+    elif isinstance(obj, Attribute):
+        model_name = to_pascal(obj.name or "AnonymousAttribute")
+        fields = {}
+        
+        for sub_attr in obj.sub_attributes or []:
+            if python_attr := sub_attr.to_python():
+                field_name = make_python_identifier(to_snake(sub_attr.name))
+                fields[field_name] = python_attr
+        
+        model = create_model(
+            model_name,
+            __base__=base or (MultiValuedComplexAttribute if multiple else ComplexAttribute),
+            **fields
+        )
+        
+        return model
+    
+    raise TypeError(f"Expected Schema or Attribute, got {type(obj)}")
 
 
 class Attribute(ComplexAttribute):
@@ -131,15 +131,6 @@ class Attribute(ComplexAttribute):
 
             if pytype in (Required, CaseExact):
                 return cls.boolean.value
-
-            attr_types = {
-                str: cls.string.value,
-                bool: cls.boolean.value,
-                float: cls.decimal.value,
-                int: cls.integer.value,
-                datetime: cls.date_time.value,
-                Base64Bytes: cls.binary.value,
-            }
             return attr_types.get(pytype, cls.string.value)
 
     name: Annotated[
@@ -241,8 +232,7 @@ class Attribute(ComplexAttribute):
     def get_attribute(self, attribute_name: str) -> Optional["Attribute"]:
         """Find an attribute by its name."""
         for sub_attribute in self.sub_attributes or []:
-            if sub_attribute.name == attribute_name:
-                return sub_attribute
+            pass
         return None
 
     def __getitem__(self, name):
