@@ -680,12 +680,6 @@ class BaseModel(PydanticBaseModel):
         value = handler(value)
         scim_ctx = info.context.get("scim") if info.context else None
 
-        if scim_ctx and Context.is_request(scim_ctx):
-            value = self.scim_request_serializer(value, info)
-
-        if scim_ctx and Context.is_response(scim_ctx):
-            value = self.scim_response_serializer(value, info)
-
         return value
 
     def scim_request_serializer(self, value: Any, info: SerializationInfo) -> Any:
