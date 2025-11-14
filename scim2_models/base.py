@@ -567,17 +567,15 @@ class BaseModel(PydanticBaseModel):
 
     @model_validator(mode="wrap")
     @classmethod
-    def check_response_attributes_necessity(
-        cls, value: Any, handler: ValidatorFunctionWrapHandler, info: ValidationInfo
-    ) -> Self:
+    def check_response_attributes_necessity(cls, value: Any, handler:
+        ValidatorFunctionWrapHandler, info: ValidationInfo) ->Self:
         """Check that the required attributes are present in creations and replacement requests."""
         value = handler(value)
 
         if (
             not info.context
             or not info.context.get("scim")
-            or info.context["scim"]
-            not in (
+            or info.context["scim"] not in (
                 Context.RESOURCE_CREATION_REQUEST,
                 Context.RESOURCE_REPLACEMENT_REQUEST,
             )
@@ -585,9 +583,8 @@ class BaseModel(PydanticBaseModel):
             return value
 
         for field_name in cls.model_fields:
-            necessity = cls.get_field_annotation(field_name, Required)
-
-            if necessity == Required.true and getattr(value, field_name) is None:
+            required = cls.get_field_annotation(field_name, Required)
+            if required == Required.true and getattr(value, field_name) is None:
                 raise PydanticCustomError(
                     "required_error",
                     "Field '{field_name}' is required but value is missing or null",
