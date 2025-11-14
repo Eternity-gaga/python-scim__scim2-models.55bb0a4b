@@ -857,15 +857,23 @@ class BaseModel(PydanticBaseModel):
 
 class ComplexAttribute(BaseModel):
     """A complex attribute as defined in :rfc:`RFC7643 §2.3.8 <7643#section-2.3.8>`."""
-
     _schema: Optional[str] = None
 
-    def get_attribute_urn(self, field_name: str) -> str:
+    def get_attribute_urn(self, field_name: str) ->str:
         """Build the full URN of the attribute.
 
         See :rfc:`RFC7644 §3.10 <7644#section-3.10>`.
         """
         alias = self.model_fields[field_name].serialization_alias or field_name
+        
+        # If alias already contains a ':', it's already a full URN
+        if ":" in alias:
+            return alias
+            
+        # Otherwise combine with our schema
+        if not self._schema:
+            raise ValueError("ComplexAttribute must have _schema set")
+            
         return f"{self._schema}.{alias}"
 
 
