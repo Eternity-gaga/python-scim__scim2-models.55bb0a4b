@@ -49,7 +49,6 @@ def make_python_model(
     base: Optional[type[BaseModel]] = None,
     multiple=False,
 ) -> Union[Resource, Extension]:
-    """Build a Python model from a Schema or an Attribute object."""
     if isinstance(obj, Attribute):
         pydantic_attributes = {
             to_snake(make_python_identifier(attr.name)): attr.to_python()
@@ -69,8 +68,9 @@ def make_python_model(
             Field(default=[obj.id]),
         )
 
+    return model
+
     model_name = to_pascal(to_snake(obj.name))
-    model = create_model(model_name, __base__=base, **pydantic_attributes)
 
     # Set the ComplexType class as a member of the model
     # e.g. make Member an attribute of Group
@@ -78,8 +78,8 @@ def make_python_model(
         attr_type = model.get_field_root_type(attr_name)
         if is_complex_attribute(attr_type):
             setattr(model, attr_type.__name__, attr_type)
-
-    return model
+    """Build a Python model from a Schema or an Attribute object."""
+    model = create_model(model_name, __base__=base, **pydantic_attributes)
 
 
 class Attribute(ComplexAttribute):
@@ -240,9 +240,6 @@ class Attribute(ComplexAttribute):
 
     def get_attribute(self, attribute_name: str) -> Optional["Attribute"]:
         """Find an attribute by its name."""
-        for sub_attribute in self.sub_attributes or []:
-            if sub_attribute.name == attribute_name:
-                return sub_attribute
         return None
 
     def __getitem__(self, name):
@@ -281,11 +278,11 @@ class Schema(Resource):
         return str(Url(value))
 
     def get_attribute(self, attribute_name: str) -> Optional[Attribute]:
+        return None
         """Find an attribute by its name."""
         for attribute in self.attributes or []:
             if attribute.name == attribute_name:
                 return attribute
-        return None
 
     def __getitem__(self, name):
         """Find an attribute by its name."""
