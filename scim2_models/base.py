@@ -715,7 +715,6 @@ class BaseModel(PydanticBaseModel):
     def scim_response_serializer(self, value: Any, info: SerializationInfo) -> Any:
         """Serialize the fields according to returnability indications passed in the serialization context."""
         returnability = self.get_field_annotation(info.field_name, Returned)
-        attribute_urn = self.get_attribute_urn(info.field_name)
         included_urns = info.context.get("scim_attributes", []) if info.context else []
         excluded_urns = (
             info.context.get("scim_excluded_attributes", []) if info.context else []
@@ -723,7 +722,6 @@ class BaseModel(PydanticBaseModel):
 
         attribute_urn = normalize_attribute_name(attribute_urn)
         included_urns = [normalize_attribute_name(urn) for urn in included_urns]
-        excluded_urns = [normalize_attribute_name(urn) for urn in excluded_urns]
 
         if returnability == Returned.never:
             return None
