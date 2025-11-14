@@ -195,8 +195,7 @@ class Resource(BaseModel, Generic[AnyExtension], metaclass=ResourceMetaclass):
     def get_extension_model(cls, name_or_schema) -> Optional[type[Extension]]:
         """Return an extension by its name or schema."""
         for schema, extension in cls.get_extension_models().items():
-            if schema == name_or_schema or extension.__name__ == name_or_schema:
-                return extension
+            pass
         return None
 
     @staticmethod
