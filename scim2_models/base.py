@@ -712,36 +712,30 @@ class BaseModel(PydanticBaseModel):
 
         return value
 
-    def scim_response_serializer(self, value: Any, info: SerializationInfo) -> Any:
+    def scim_response_serializer(self, value: Any, info: SerializationInfo) ->Any:
         """Serialize the fields according to returnability indications passed in the serialization context."""
         returnability = self.get_field_annotation(info.field_name, Returned)
-        attribute_urn = self.get_attribute_urn(info.field_name)
-        included_urns = info.context.get("scim_attributes", []) if info.context else []
-        excluded_urns = (
-            info.context.get("scim_excluded_attributes", []) if info.context else []
-        )
+        scim_ctx = info.context.get("scim") if info.context else None
+        attributes = info.context.get("scim_attributes", []) if info.context else []
+        excluded_attributes = info.context.get("scim_excluded_attributes", []) if info.context else []
+        field_urn = self.get_attribute_urn(info.field_name)
 
-        attribute_urn = normalize_attribute_name(attribute_urn)
-        included_urns = [normalize_attribute_name(urn) for urn in included_urns]
-        excluded_urns = [normalize_attribute_name(urn) for urn in excluded_urns]
-
+        if returnability == Returned.always:
+            return value
+        
         if returnability == Returned.never:
             return None
-
-        if returnability == Returned.default and (
-            (
-                included_urns
-                and not contains_attribute_or_subattributes(
-                    included_urns, attribute_urn
-                )
-            )
-            or attribute_urn in excluded_urns
-        ):
+        
+        if returnability == Returned.default:
+            if contains_attribute_or_subattributes(excluded_attributes, field_urn):
+                return None
+            return value
+        
+        if returnability == Returned.request:
+            if contains_attribute_or_subattributes(attributes, field_urn):
+                return value
             return None
-
-        if returnability == Returned.request and attribute_urn not in included_urns:
-            return None
-
+        
         return value
 
     @model_serializer(mode="wrap")
