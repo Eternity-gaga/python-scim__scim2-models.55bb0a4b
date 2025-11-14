@@ -530,7 +530,6 @@ class BaseModel(PydanticBaseModel):
         cls, value: Any, handler: ValidatorFunctionWrapHandler, info: ValidationInfo
     ) -> Self:
         """Check that the fields returnability is expected according to the responses validation context, as defined in :rfc:`RFC7643 §7 <7653#section-7>`."""
-        value = handler(value)
 
         if (
             not info.context
@@ -540,7 +539,6 @@ class BaseModel(PydanticBaseModel):
             return value
 
         for field_name in cls.model_fields:
-            returnability = cls.get_field_annotation(field_name, Returned)
 
             if returnability == Returned.always and getattr(value, field_name) is None:
                 raise PydanticCustomError(
