@@ -170,10 +170,16 @@ class Resource(BaseModel, Generic[AnyExtension], metaclass=ResourceMetaclass):
 
         return getattr(self, item.__name__)
 
-    def __setitem__(self, item: Any, value: "Resource"):
+    def __setitem__(self, item: Any, value: 'Resource'):
+        """Set an extension value on the resource.
+    
+        Args:
+            item: The extension type (must be a subclass of Extension)
+            value: The extension value to set
+        """
         if not isinstance(item, type) or not issubclass(item, Extension):
             raise KeyError(f"{item} is not a valid extension type")
-
+    
         setattr(self, item.__name__, value)
 
     @classmethod
