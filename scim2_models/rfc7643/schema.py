@@ -104,8 +104,6 @@ class Attribute(ComplexAttribute):
 
                 if reference_types == ["uri"]:
                     return Reference[URIReference]
-
-                types = tuple(Literal[t] for t in reference_types)
                 return Reference[Union[types]]  # type: ignore
 
             attr_types = {
@@ -206,37 +204,37 @@ class Attribute(ComplexAttribute):
     """When an attribute is of type "complex", "subAttributes" defines a set of
     sub-attributes."""
 
-    def to_python(self) -> Optional[tuple[Any, Field]]:
+    def to_python(self) ->Optional[tuple[Any, Field]]:
         """Build tuple suited to be passed to pydantic 'create_model'."""
         if not self.name:
             return None
-
-        attr_type = self.type.to_python(self.multi_valued, self.reference_types)
-
-        if attr_type in (ComplexAttribute, MultiValuedComplexAttribute):
-            attr_type = make_python_model(obj=self, multiple=self.multi_valued)
-
-        if self.multi_valued:
-            attr_type = list[attr_type]  # type: ignore
-
-        annotation = Annotated[
-            Optional[attr_type],  # type: ignore
-            self.required,
-            self.case_exact,
-            self.mutability,
-            self.returned,
-            self.uniqueness,
-        ]
-
-        field = Field(
-            description=self.description,
-            examples=self.canonical_values,
-            serialization_alias=self.name,
-            validation_alias=normalize_attribute_name(self.name),
-            default=None,
+        
+        python_type = self.type.to_python(
+            multiple=self.multi_valued,
+            reference_types=self.reference_types
         )
-
-        return annotation, field
+    
+        if self.multi_valued:
+            python_type = list[python_type]
+    
+        field = Field(
+            default=None,
+            alias=normalize_attribute_name(self.name),
+            title=self.name,
+            description=self.description,
+            required=self.required == Required.true,
+            alias_priority=2,
+            json_schema_extra={
+                "mutability": self.mutability.value,
+                "returned": self.returned.value,
+                "uniqueness": self.uniqueness.value,
+                "caseExact": self.case_exact == CaseExact.true,
+                "canonicalValues": self.canonical_values,
+                "referenceTypes": self.reference_types,
+            }
+        )
+    
+        return (python_type, field)
 
     def get_attribute(self, attribute_name: str) -> Optional["Attribute"]:
         """Find an attribute by its name."""
