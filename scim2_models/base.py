@@ -145,17 +145,34 @@ class Reference(UserString, Generic[ReferenceTypes]):
     """
 
     @classmethod
-    def __get_pydantic_core_schema__(
-        cls,
-        _source: type[Any],
-        _handler: GetCoreSchemaHandler,
-    ) -> core_schema.CoreSchema:
+    def __get_pydantic_core_schema__(cls, _source: type[Any], _handler: GetCoreSchemaHandler) -> core_schema.CoreSchema:
+        """Generate the Pydantic core schema for the Reference type."""
         return core_schema.no_info_after_validator_function(
-            cls._validate, core_schema.str_schema()
+            cls._validate,
+            core_schema.str_schema(),
+            serialization=core_schema.plain_serializer_function_ser_schema(
+                lambda x: str(x)
+            ),
         )
 
     @classmethod
     def _validate(cls, input_value: str, /) -> str:
+        """Validate that the input value is a valid reference."""
+        if not isinstance(input_value, str):
+            raise PydanticCustomError(
+                "reference_type",
+                "Reference must be a string",
+            )
+        
+        # Basic validation that it looks like a URI/URL
+        if not (input_value.startswith("http://") or 
+                input_value.startswith("https://") or 
+                input_value.startswith("urn:")):
+            raise PydanticCustomError(
+                "reference_format",
+                "Reference must be a valid URI",
+            )
+            
         return input_value
 
 
