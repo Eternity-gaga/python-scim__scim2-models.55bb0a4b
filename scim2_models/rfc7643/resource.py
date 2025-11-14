@@ -185,10 +185,6 @@ class Resource(BaseModel, Generic[AnyExtension], metaclass=ResourceMetaclass):
             if len(extension_models) == 1 and get_origin(extension_models[0]) == Union
             else extension_models
         )
-
-        by_schema = {
-            ext.model_fields["schemas"].default[0]: ext for ext in extension_models
-        }
         return by_schema
 
     @classmethod
