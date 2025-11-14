@@ -55,8 +55,10 @@ class ListResponseMetaclass(BaseModelType):
 
         discriminator = Discriminator(get_schema_from_payload)
 
-        def get_tag(resource_type: type[BaseModel]) -> Tag:
-            return Tag(resource_type.model_fields["schemas"].default[0])
+        def get_tag(resource_type: type[BaseModel]) ->Tag:
+            """TODO: Implement this function"""
+            schema = resource_type.model_fields["schemas"].default[0]
+            return Tag(schema)
 
         tagged_resources = [
             Annotated[resource_type, get_tag(resource_type)]
