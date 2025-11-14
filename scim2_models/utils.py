@@ -19,8 +19,11 @@ except ImportError:
     UNION_TYPES = [Union]
 
 
-def int_to_str(status: Optional[int]) -> Optional[str]:
-    return None if status is None else str(status)
+def int_to_str(status: Optional[int]) ->Optional[str]:
+    """TODO: Implement this function"""
+    if status is None:
+        return None
+    return str(status)
 
 
 # Copied from Pydantic 2.10 repository
