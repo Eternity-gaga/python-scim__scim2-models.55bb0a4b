@@ -123,20 +123,19 @@ class Im(MultiValuedComplexAttribute):
 
 
 class Photo(MultiValuedComplexAttribute):
+
+
     class Type(str, Enum):
-        photo = "photo"
-        thumbnail = "thumbnail"
-
-    value: Annotated[Optional[Reference[ExternalReference]], CaseExact.true] = None
+        photo = 'photo'
+        thumbnail = 'thumbnail'
+    value: Annotated[Optional[Reference[ExternalReference]], CaseExact.true
+        ] = None
     """URL of a photo of the User."""
-
     display: Optional[str] = None
     """A human-readable name, primarily used for display purposes."""
-
-    type: Optional[Type] = Field(None, examples=["photo", "thumbnail"])
+    type: Optional[Type] = Field(None, examples=['photo', 'thumbnail'])
     """A label indicating the attribute's function, i.e., 'photo' or
     'thumbnail'."""
-
     primary: Optional[bool] = None
     """A Boolean value indicating the 'primary' or preferred attribute value
     for this attribute, e.g., the preferred photo or thumbnail."""
