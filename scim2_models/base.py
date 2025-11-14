@@ -684,7 +684,7 @@ class BaseModel(PydanticBaseModel):
             value = self.scim_request_serializer(value, info)
 
         if scim_ctx and Context.is_response(scim_ctx):
-            value = self.scim_response_serializer(value, info)
+            pass
 
         return value
 
