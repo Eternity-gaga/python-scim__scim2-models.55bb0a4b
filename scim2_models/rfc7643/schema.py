@@ -211,22 +211,11 @@ class Attribute(ComplexAttribute):
         if not self.name:
             return None
 
-        attr_type = self.type.to_python(self.multi_valued, self.reference_types)
-
         if attr_type in (ComplexAttribute, MultiValuedComplexAttribute):
-            attr_type = make_python_model(obj=self, multiple=self.multi_valued)
+            pass
 
         if self.multi_valued:
             attr_type = list[attr_type]  # type: ignore
-
-        annotation = Annotated[
-            Optional[attr_type],  # type: ignore
-            self.required,
-            self.case_exact,
-            self.mutability,
-            self.returned,
-            self.uniqueness,
-        ]
 
         field = Field(
             description=self.description,
