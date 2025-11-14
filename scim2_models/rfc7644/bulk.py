@@ -76,12 +76,8 @@ class BulkResponse(Message):
 
         The models for Bulk operations are defined, but their behavior is not implemented nor tested yet.
     """
-
     schemas: Annotated[list[str], Required.true] = [
-        "urn:ietf:params:scim:api:messages:2.0:BulkResponse"
-    ]
-
-    operations: Optional[list[BulkOperation]] = Field(
-        None, serialization_alias="Operations"
-    )
+        'urn:ietf:params:scim:api:messages:2.0:BulkResponse']
+    operations: Optional[list[BulkOperation]] = Field(None,
+        serialization_alias='Operations')
     """Defines operations within a bulk job."""
