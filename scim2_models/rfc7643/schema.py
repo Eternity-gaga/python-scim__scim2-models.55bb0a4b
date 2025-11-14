@@ -131,15 +131,6 @@ class Attribute(ComplexAttribute):
 
             if pytype in (Required, CaseExact):
                 return cls.boolean.value
-
-            attr_types = {
-                str: cls.string.value,
-                bool: cls.boolean.value,
-                float: cls.decimal.value,
-                int: cls.integer.value,
-                datetime: cls.date_time.value,
-                Base64Bytes: cls.binary.value,
-            }
             return attr_types.get(pytype, cls.string.value)
 
     name: Annotated[
@@ -238,7 +229,7 @@ class Attribute(ComplexAttribute):
 
         return annotation, field
 
-    def get_attribute(self, attribute_name: str) -> Optional["Attribute"]:
+    def get_attribute(self, attribute_name: str) ->Optional['Attribute']:
         """Find an attribute by its name."""
         for sub_attribute in self.sub_attributes or []:
             if sub_attribute.name == attribute_name:
