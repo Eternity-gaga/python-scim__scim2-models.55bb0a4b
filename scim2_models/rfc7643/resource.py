@@ -316,8 +316,6 @@ def get_reference_types(type) -> list[str]:
 
 def model_attribute_to_attribute(model, attribute_name):
     from scim2_models.rfc7643.schema import Attribute
-
-    field_info = model.model_fields[attribute_name]
     root_type = model.get_field_root_type(attribute_name)
     attribute_type = Attribute.Type.from_python(root_type)
     sub_attributes = (
