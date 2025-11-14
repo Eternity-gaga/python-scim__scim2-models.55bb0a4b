@@ -89,9 +89,6 @@ def validate_attribute_urn(
     if not resource_types:
         resource_types = []
 
-    if default_resource and default_resource not in resource_types:
-        resource_types.append(default_resource)
-
     default_schema = (
         default_resource.model_fields["schemas"].default[0]
         if default_resource
@@ -102,9 +99,6 @@ def validate_attribute_urn(
     schema, attribute_base = extract_schema_and_attribute_base(attribute_name)
     if not schema:
         schema = default_schema
-
-    if not schema:
-        raise ValueError("No default schema and relative URN")
 
     resource = Resource.get_by_schema(resource_types, schema)
     if not resource:
