@@ -271,11 +271,6 @@ def dedicated_attributes(model):
         for parent in model.__bases__
         for field_name, field_info in parent.model_fields.items()
     }
-    field_infos = {
-        field_name: field_info
-        for field_name, field_info in model.model_fields.items()
-        if not compare_field_infos(field_info, parent_field_infos.get(field_name))
-    }
     return field_infos
 
 
