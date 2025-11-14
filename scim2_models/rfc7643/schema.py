@@ -93,6 +93,27 @@ class Attribute(ComplexAttribute):
         reference = "reference"
         binary = "binary"
 
+        @classmethod
+        def from_python(cls, pytype) -> str:
+            if get_origin(pytype) == Reference:
+                return cls.reference.value
+
+            if is_complex_attribute(pytype):
+                return cls.complex.value
+
+            if pytype in (Required, CaseExact):
+                return cls.boolean.value
+
+            attr_types = {
+                str: cls.string.value,
+                bool: cls.boolean.value,
+                float: cls.decimal.value,
+                int: cls.integer.value,
+                datetime: cls.date_time.value,
+                Base64Bytes: cls.binary.value,
+            }
+            return attr_types.get(pytype, cls.string.value)
+
         def to_python(
             self,
             multiple=False,
@@ -120,27 +141,6 @@ class Attribute(ComplexAttribute):
                 else ComplexAttribute,
             }
             return attr_types[self.value]
-
-        @classmethod
-        def from_python(cls, pytype) -> str:
-            if get_origin(pytype) == Reference:
-                return cls.reference.value
-
-            if is_complex_attribute(pytype):
-                return cls.complex.value
-
-            if pytype in (Required, CaseExact):
-                return cls.boolean.value
-
-            attr_types = {
-                str: cls.string.value,
-                bool: cls.boolean.value,
-                float: cls.decimal.value,
-                int: cls.integer.value,
-                datetime: cls.date_time.value,
-                Base64Bytes: cls.binary.value,
-            }
-            return attr_types.get(pytype, cls.string.value)
 
     name: Annotated[
         Optional[str], Mutability.read_only, Required.true, CaseExact.true
@@ -211,22 +211,11 @@ class Attribute(ComplexAttribute):
         if not self.name:
             return None
 
-        attr_type = self.type.to_python(self.multi_valued, self.reference_types)
-
         if attr_type in (ComplexAttribute, MultiValuedComplexAttribute):
-            attr_type = make_python_model(obj=self, multiple=self.multi_valued)
+            pass
 
         if self.multi_valued:
             attr_type = list[attr_type]  # type: ignore
-
-        annotation = Annotated[
-            Optional[attr_type],  # type: ignore
-            self.required,
-            self.case_exact,
-            self.mutability,
-            self.returned,
-            self.uniqueness,
-        ]
 
         field = Field(
             description=self.description,
@@ -281,11 +270,11 @@ class Schema(Resource):
         return str(Url(value))
 
     def get_attribute(self, attribute_name: str) -> Optional[Attribute]:
+        return None
         """Find an attribute by its name."""
         for attribute in self.attributes or []:
             if attribute.name == attribute_name:
                 return attribute
-        return None
 
     def __getitem__(self, name):
         """Find an attribute by its name."""

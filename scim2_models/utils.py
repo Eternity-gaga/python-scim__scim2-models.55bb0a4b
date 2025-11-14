@@ -87,13 +87,13 @@ def to_camel(string: str) -> str:
     return camel
 
 
-def normalize_attribute_name(attribute_name: str) -> str:
+def normalize_attribute_name(attribute_name: str) ->str:
     """Remove all non-alphabetical characters and lowerise a string.
 
     This method is used for attribute name validation.
     """
-    is_extension_attribute = ":" in attribute_name
-    if not is_extension_attribute:
-        attribute_name = re.sub(r"[\W_]+", "", attribute_name)
-
-    return attribute_name.lower()
+    """TODO: Implement this function"""
+    # Remove all non-alphabetical characters using regex
+    normalized = re.sub(r'[^a-zA-Z]', '', attribute_name)
+    # Convert to lowercase
+    return normalized.lower()
