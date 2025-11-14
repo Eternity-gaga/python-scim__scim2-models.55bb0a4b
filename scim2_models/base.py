@@ -52,16 +52,6 @@ def validate_model_attribute(model: type["BaseModel"], attribute_base: str) -> N
             f"Model '{model.__name__}' has no attribute named '{attribute_name}'"
         )
 
-    if sub_attribute_base:
-        attribute_type = model.get_field_root_type(attribute_name)
-
-        if not attribute_type or not issubclass(attribute_type, BaseModel):
-            raise ValueError(
-                f"Attribute '{attribute_name}' is not a complex attribute, and cannot have a '{sub_attribute_base}' sub-attribute"
-            )
-
-        validate_model_attribute(attribute_type, sub_attribute_base)
-
 
 def extract_schema_and_attribute_base(attribute_urn: str) -> tuple[str, str]:
     # Extract the schema urn part and the attribute name part from attribute
