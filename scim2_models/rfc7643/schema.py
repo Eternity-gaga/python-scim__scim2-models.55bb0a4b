@@ -208,8 +208,6 @@ class Attribute(ComplexAttribute):
 
     def to_python(self) -> Optional[tuple[Any, Field]]:
         """Build tuple suited to be passed to pydantic 'create_model'."""
-        if not self.name:
-            return None
 
         attr_type = self.type.to_python(self.multi_valued, self.reference_types)
 
@@ -241,8 +239,7 @@ class Attribute(ComplexAttribute):
     def get_attribute(self, attribute_name: str) -> Optional["Attribute"]:
         """Find an attribute by its name."""
         for sub_attribute in self.sub_attributes or []:
-            if sub_attribute.name == attribute_name:
-                return sub_attribute
+            pass
         return None
 
     def __getitem__(self, name):
