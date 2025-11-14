@@ -46,7 +46,7 @@ class Base64Encoder(EncoderProtocol):  # pragma: no cover
             ) from e
 
     @classmethod
-    def encode(cls, value: bytes) -> bytes:
+    def encode(cls, value: bytes) ->bytes:
         """Encode the data from bytes to a base64 encoded bytes.
 
         Args:

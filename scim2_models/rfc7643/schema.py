@@ -123,8 +123,6 @@ class Attribute(ComplexAttribute):
 
         @classmethod
         def from_python(cls, pytype) -> str:
-            if get_origin(pytype) == Reference:
-                return cls.reference.value
 
             if is_complex_attribute(pytype):
                 return cls.complex.value
