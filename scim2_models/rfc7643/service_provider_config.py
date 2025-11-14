@@ -95,48 +95,32 @@ class AuthenticationScheme(ComplexAttribute):
 
 class ServiceProviderConfig(Resource):
     schemas: Annotated[list[str], Required.true] = [
-        "urn:ietf:params:scim:schemas:core:2.0:ServiceProviderConfig"
-    ]
-
-    id: Annotated[
-        Optional[str], Mutability.read_only, Returned.default, Uniqueness.global_
-    ] = None
+        'urn:ietf:params:scim:schemas:core:2.0:ServiceProviderConfig']
+    id: Annotated[Optional[str], Mutability.read_only, Returned.default,
+        Uniqueness.global_] = None
     """A unique identifier for a SCIM resource as defined by the service
     provider."""
-    # RFC7643 §5
-    #     Unlike other core
-    #     resources, the "id" attribute is not required for the service
-    #     provider configuration resource
-
-    documentation_uri: Annotated[
-        Optional[Reference[ExternalReference]], Mutability.read_only
-    ] = None
+    documentation_uri: Annotated[Optional[Reference[ExternalReference]],
+        Mutability.read_only] = None
     """An HTTP-addressable URL pointing to the service provider's human-
     consumable help documentation."""
-
-    patch: Annotated[Optional[Patch], Mutability.read_only, Required.true] = None
+    patch: Annotated[Optional[Patch], Mutability.read_only, Required.true
+        ] = None
     """A complex type that specifies PATCH configuration options."""
-
     bulk: Annotated[Optional[Bulk], Mutability.read_only, Required.true] = None
     """A complex type that specifies bulk configuration options."""
-
-    filter: Annotated[Optional[Filter], Mutability.read_only, Required.true] = None
+    filter: Annotated[Optional[Filter], Mutability.read_only, Required.true
+        ] = None
     """A complex type that specifies FILTER options."""
-
-    change_password: Annotated[
-        Optional[ChangePassword], Mutability.read_only, Required.true
-    ] = None
+    change_password: Annotated[Optional[ChangePassword], Mutability.
+        read_only, Required.true] = None
     """A complex type that specifies configuration options related to changing
     a password."""
-
     sort: Annotated[Optional[Sort], Mutability.read_only, Required.true] = None
     """A complex type that specifies sort result options."""
-
     etag: Annotated[Optional[ETag], Mutability.read_only, Required.true] = None
     """A complex type that specifies ETag configuration options."""
-
-    authentication_schemes: Annotated[
-        Optional[list[AuthenticationScheme]], Mutability.read_only, Required.true
-    ] = None
+    authentication_schemes: Annotated[Optional[list[AuthenticationScheme]],
+        Mutability.read_only, Required.true] = None
     """A complex type that specifies supported authentication scheme
     properties."""
