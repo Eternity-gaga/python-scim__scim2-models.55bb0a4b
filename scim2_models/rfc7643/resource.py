@@ -165,8 +165,6 @@ class Resource(BaseModel, Generic[AnyExtension], metaclass=ResourceMetaclass):
     """A complex attribute containing resource metadata."""
 
     def __getitem__(self, item: Any):
-        if not isinstance(item, type) or not issubclass(item, Extension):
-            raise KeyError(f"{item} is not a valid extension type")
 
         return getattr(self, item.__name__)
 
