@@ -584,18 +584,6 @@ class BaseModel(PydanticBaseModel):
         ):
             return value
 
-        for field_name in cls.model_fields:
-            necessity = cls.get_field_annotation(field_name, Required)
-
-            if necessity == Required.true and getattr(value, field_name) is None:
-                raise PydanticCustomError(
-                    "required_error",
-                    "Field '{field_name}' is required but value is missing or null",
-                    {
-                        "field_name": field_name,
-                    },
-                )
-
         return value
 
     @model_validator(mode="wrap")
