@@ -84,7 +84,7 @@ class Extension(BaseModel):
         return model_to_schema(cls)
 
     @classmethod
-    def from_schema(cls, schema) -> "Extension":
+    def from_schema(cls, schema) ->'Extension':
         """Build a :class:`~scim2_models.Extension` subclass from the schema definition."""
         from .schema import make_python_model
 
