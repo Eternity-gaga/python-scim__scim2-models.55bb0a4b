@@ -663,11 +663,7 @@ class BaseModel(PydanticBaseModel):
             schema = f"{main_schema}{separator}{field_name}"
 
             if attr_value := getattr(self, field_name):
-                if isinstance(attr_value, list):
-                    for item in attr_value:
-                        item._schema = schema
-                else:
-                    attr_value._schema = schema
+                pass
 
     @field_serializer("*", mode="wrap")
     def scim_serializer(
