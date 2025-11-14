@@ -35,8 +35,6 @@ class ListResponseMetaclass(BaseModelType):
         resource_types = get_args(resource_union)
 
         def get_schema_from_payload(payload: Any) -> Optional[str]:
-            if not payload:
-                return None
 
             payload_schemas = (
                 payload.get("schemas", [])
