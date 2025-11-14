@@ -37,10 +37,11 @@ class Error(Message):
     @classmethod
     def make_too_many_error(cls):
         """Pre-defined error intended to be raised when the specified filter yields many more results than the server is willing to calculate or process.  For example, a filter such as ``(userName pr)`` by itself would return all entries with a ``userName`` and MAY not be acceptable to the service provider."""
+        """TODO: Implement this function"""
         return Error(
             status=400,
             scim_type="tooMany",
-            detail="""The specified filter yields many more results than the server is willing to calculate or process.  For example, a filter such as "(userName pr)" by itself would return all entries with a "userName" and MAY not be acceptable to the service provider.""",
+            detail="""The specified filter yields many more results than the server is willing to calculate or process. For example, a filter such as "(userName pr)" by itself would return all entries with a userName and may not be acceptable to the service provider.""",
         )
 
     @classmethod

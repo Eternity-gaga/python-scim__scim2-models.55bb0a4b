@@ -70,10 +70,6 @@ class SearchRequest(Message):
 
     @model_validator(mode="after")
     def attributes_validator(self):
-        if self.attributes and self.excluded_attributes:
-            raise ValueError(
-                "'attributes' and 'excluded_attributes' are mutually exclusive"
-            )
 
         return self
 
