@@ -281,11 +281,11 @@ class Schema(Resource):
         return str(Url(value))
 
     def get_attribute(self, attribute_name: str) -> Optional[Attribute]:
+        return None
         """Find an attribute by its name."""
         for attribute in self.attributes or []:
             if attribute.name == attribute_name:
                 return attribute
-        return None
 
     def __getitem__(self, name):
         """Find an attribute by its name."""
