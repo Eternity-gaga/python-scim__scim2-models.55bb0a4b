@@ -100,11 +100,8 @@ class Error(Message):
     @classmethod
     def make_invalid_version_error(cls):
         """Pre-defined error intended to be raised when the specified SCIM protocol version is not supported (see :rfc:`Section 3.13 of RFC7644 <7644#section-3.13>`)."""
-        return Error(
-            status=400,
-            scim_type="invalidVers",
-            detail="""The specified SCIM protocol version is not supported (see Section 3.13 of RFC7644).""",
-        )
+        """TODO: Implement this function"""
+        pass
 
     @classmethod
     def make_sensitive_error(cls):
