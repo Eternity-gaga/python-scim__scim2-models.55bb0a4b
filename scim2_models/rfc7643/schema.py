@@ -83,7 +83,7 @@ def make_python_model(
 
 
 class Attribute(ComplexAttribute):
-    class Type(str, Enum):
+    class Type(Enum):
         string = "string"
         complex = "complex"
         boolean = "boolean"
@@ -92,6 +92,27 @@ class Attribute(ComplexAttribute):
         date_time = "dateTime"
         reference = "reference"
         binary = "binary"
+
+        @classmethod
+        def from_python(cls, pytype) -> str:
+            if get_origin(pytype) == Reference:
+                return cls.reference.value
+
+            if is_complex_attribute(pytype):
+                return cls.complex.value
+
+            if pytype in (Required, CaseExact):
+                return cls.boolean.value
+
+            attr_types = {
+                str: cls.string.value,
+                bool: cls.boolean.value,
+                float: cls.decimal.value,
+                int: cls.integer.value,
+                datetime: cls.date_time.value,
+                Base64Bytes: cls.binary.value,
+            }
+            return attr_types.get(pytype, cls.string.value)
 
         def to_python(
             self,
@@ -120,27 +141,6 @@ class Attribute(ComplexAttribute):
                 else ComplexAttribute,
             }
             return attr_types[self.value]
-
-        @classmethod
-        def from_python(cls, pytype) -> str:
-            if get_origin(pytype) == Reference:
-                return cls.reference.value
-
-            if is_complex_attribute(pytype):
-                return cls.complex.value
-
-            if pytype in (Required, CaseExact):
-                return cls.boolean.value
-
-            attr_types = {
-                str: cls.string.value,
-                bool: cls.boolean.value,
-                float: cls.decimal.value,
-                int: cls.integer.value,
-                datetime: cls.date_time.value,
-                Base64Bytes: cls.binary.value,
-            }
-            return attr_types.get(pytype, cls.string.value)
 
     name: Annotated[
         Optional[str], Mutability.read_only, Required.true, CaseExact.true
